@@ -10,6 +10,15 @@ class RoomLook {
 
   Map<String, dynamic> toJson() => {'wall': wall, 'floor': floor, 'stand': stand, 'tank': tank, 'light': light, 'window': window, 'picture': picture, 'lamp': lamp, 'corner': corner, 'rug': rug, 'inside': inside, 'spots': spots, 'lampOn': lampOn};
 
+  /// The same room with another item in one place. In the tank it is put in, or taken out when it is there.
+  RoomLook withItem(String group, String id) => RoomLook.fromJson({
+    ...toJson(),
+    group: group == 'inside' ? (inside.contains(id) ? [...inside.where((x) => x != id)] : [...inside, id]) : id,
+  });
+  bool has(String group, String id) => group == 'inside' ? inside.contains(id) : toJson()[group] == id;
+  RoomLook withSpots(Map<String, List<List<num>>> spots) => RoomLook.fromJson({...toJson(), 'spots': spots});
+  RoomLook withLamp(bool on) => RoomLook.fromJson({...toJson(), 'lampOn': on});
+
   factory RoomLook.fromJson(Map<String, dynamic> j) {
     const d = RoomLook();
     String s(String k, String v) => j[k] as String? ?? v;

@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart' show Color;
 
 import 'art.dart';
 import 'room_look.dart';
+import 'rub.dart';
 import 'swim.dart';
 
 /// Outline of a tank in the room.
@@ -37,6 +38,31 @@ ui.Path tankPath(String id, double w, double h) => switch (id) {
 final _sharp = ui.Paint()..filterQuality = ui.FilterQuality.none;
 void _image(ui.Canvas c, ui.Image im, ui.Rect to) => c.drawImageRect(im, ui.Rect.fromLTWH(0, 0, im.width * 1.0, im.height * 1.0), to, _sharp);
 
+/// Hungry fish lose colour. Only the colours change: 0 full colour to 3 very pale.
+ui.ColorFilter? paleFilter(double level) {
+  if (level <= 0) return null;
+  const steps = [(1.0, 1.0, 1.0), (.55, 1.12, .92), (.3, 1.22, .82), (.12, 1.3, .74), (.12, 1.3, .74)];
+  final i = min(3, level.floor()), f = level - i, p = steps[i], q = steps[i + 1];
+  final s = p.$1 + (q.$1 - p.$1) * f, b = p.$2 + (q.$2 - p.$2) * f, k = p.$3 + (q.$3 - p.$3) * f;
+  final m = b * k, o = 127.5 * (1 - k);
+  double c(double weight, bool same) => m * (weight * (1 - s) + (same ? s : 0));
+  return ui.ColorFilter.matrix([
+    for (var r = 0; r < 3; r++) ...[c(.213, r == 0), c(.715, r == 1), c(.072, r == 2), o / 255, 0], // through the alpha, so empty places stay empty
+    0, 0, 0, 1, 0, //
+  ]);
+}
+
+void _fishIn(ui.Canvas c, SwimWorld? world, double pixels, double pale) {
+  if (world == null) return;
+  if (paleFilter(pale) case final f?) {
+    c.saveLayer(null, ui.Paint()..colorFilter = f);
+    world.draw(c, pixels);
+    c.restore();
+  } else {
+    world.draw(c, pixels);
+  }
+}
+
 /// The room with its tank and the fish swimming in it.
 class RoomGame extends Game {
   RoomPictures? pictures;
@@ -44,9 +70,29 @@ class RoomGame extends Game {
   double _k = 1;
   double pixelRatio = 3;
 
+  /// The wider room of a phone on its side, and how much of its height is on screen.
+  bool wide = false;
+  double seen = 464;
+  double get sceneW => wide ? 1240 : Art.sceneW;
+  double get cx => wide ? 620 : Art.cx;
+
+  /// Green film on the glass, and the rubbing while it is being cleaned.
+  ui.Image? film;
+  double filmFade = 1;
+  bool fading = false;
+  Rub? rub;
+
+  /// How pale the fish are, and what that moves to: fed fish get their colour back slowly.
+  double pale = 0, paleTo = 0;
+
+  /// Nearer to the glass, for cleaning.
+  bool near = false;
+
   /// Scene drawn from here, at this size.
-  double get scale => max(size.y / Art.sceneH, size.x / Art.sceneW);
-  double get left => size.x / 2 - Art.cx * scale;
+  double get scale => (wide ? max(size.y / seen, size.x / sceneW) : max(size.y / Art.sceneH, size.x / sceneW)) * (near ? (wide ? 1.4 : 1.18) : 1);
+  double get left => size.x / 2 - cx * scale;
+  double get up => wide ? size.y - (near ? 550 : 685) * scale : (near ? -10 : 0);
+  ui.Offset toScene(ui.Offset p) => ui.Offset((p.dx - left) / scale, (p.dy - up) / scale);
 
   /// Places the fish: same shrink for all, so big and small stay true to each other.
   void setFish(List<(String, String, int)> list, String tank) {
@@ -62,28 +108,33 @@ class RoomGame extends Game {
 
   ui.Rect tankRect(String tank) {
     final t = Art.I.tanks[tank]!;
-    return ui.Rect.fromLTWH(left + (Art.cx - t.w / 2) * scale, (Art.top - t.h) * scale, t.w * scale, t.h * scale);
+    return ui.Rect.fromLTWH(left + (cx - t.w / 2) * scale, up + (Art.top - t.h) * scale, t.w * scale, t.h * scale);
   }
 
   @override
   Color backgroundColor() => const Color(0xFF051A2E);
 
   @override
-  void update(double dt) => world?.step(min(.04, dt));
+  void update(double dt) {
+    world?.step(min(.04, dt));
+    rub?.step(dt);
+    pale = pale < paleTo ? paleTo : max(paleTo, pale - dt * 1.3);
+    if (fading) filmFade = max(0, filmFade - dt * 1.7);
+  }
 
   @override
   void render(ui.Canvas c) {
     final p = pictures;
-    if (p == null) return;
-    final t = Art.I.tanks[p.look.tank]!, s = scale;
+    if (p == null || (p.room.width == 620) != wide) return;
+    final t = Art.I.tanks[p.look.tank]!, s = scale, all = ui.Rect.fromLTWH(0, 0, sceneW, Art.sceneH);
     c
       ..save()
-      ..translate(left, 0)
+      ..translate(left, up)
       ..scale(s);
-    _image(c, p.room, const ui.Rect.fromLTWH(0, 0, Art.sceneW, Art.sceneH));
+    _image(c, p.room, all);
     c
       ..save()
-      ..translate(Art.cx - t.w / 2, Art.top - t.h)
+      ..translate(cx - t.w / 2, Art.top - t.h)
       ..save()
       ..clipPath(tankPath(p.look.tank, t.w, t.h));
     _image(c, p.water, ui.Rect.fromLTWH(0, 0, t.w, t.h + 8));
@@ -94,11 +145,25 @@ class RoomGame extends Game {
       ..clipRect(t.water)
       ..translate(t.water.left, t.water.top)
       ..scale(_k);
-    world?.draw(c, s * _k * pixelRatio);
+    _fishIn(c, world, s * _k * pixelRatio, pale);
     c.restore();
+    if ((rub?.image ?? film) case final f? when filmFade > 0) {
+      c
+        ..save()
+        ..clipPath(tankPath(p.look.tank, t.w, t.h))
+        ..drawImageRect(f, ui.Rect.fromLTWH(0, 0, f.width * 1.0, f.height * 1.0), ui.Rect.fromLTWH(0, 0, t.w, t.h), ui.Paint()..color = Color.fromRGBO(0, 0, 0, filmFade))
+        ..restore();
+    }
     _image(c, p.glass, ui.Rect.fromLTWH(-Art.margin, -Art.margin, p.glass.width * 1.0, p.glass.height * 1.0));
     c.restore();
-    if (p.front case final f?) _image(c, f, const ui.Rect.fromLTWH(0, 0, Art.sceneW, Art.sceneH));
+    if (p.front case final f?) _image(c, f, all);
+    if (rub case final r?) {
+      c.translate(cx - t.w / 2, Art.top - t.h);
+      for (final (x, y, size, born) in r.foam) {
+        c.drawRect(ui.Rect.fromLTWH((x / 2).floor() * 2, (y / 2).floor() * 2, size, size), ui.Paint()..color = Color.fromRGBO(214, 242, 250, r.fade(born) * .85));
+      }
+      if (r.sponge case (final x, final y)?) _image(c, Art.I.ready('sponge'), ui.Rect.fromLTWH(x - 34, y - 26, 68, 52));
+    }
     c.restore();
   }
 
@@ -134,9 +199,18 @@ class BigTankGame extends Game {
   ui.Image? water;
   RoomLook look = const RoomLook();
   double pixelRatio = 3;
+  ui.Image? film;
+  double pale = 0, paleTo = 0;
 
   /// Left edge of the view in tank px, and how far the tank is moved up for the card, in screen px.
   double camX = 0, lift = 0;
+
+  /// On its side the phone shows only part of the height, so the view also moves up and down.
+  bool wide = false;
+  double camY = 400;
+
+  /// Width of the card at the side, when the phone is on its side.
+  double cardWidth = 0;
   bool whole = false;
 
   /// The fish whose card is open. The view follows it.
@@ -154,7 +228,9 @@ class BigTankGame extends Game {
   Color backgroundColor() => const Color(0x00000000);
 
   void _camera(double dt) {
-    final real = size.y / tankH, want = whole ? size.x / tankW : real, top = whole ? size.y * .39 : 0.0;
+    final real = wide ? 1.055 : size.y / tankH, want = whole ? min(size.x / tankW, size.y / tankH) : real;
+    camY = max(0, min(max(0, tankH - size.y / want), camY));
+    final top = whole ? (wide ? (size.y - tankH * want) / 2 : size.y * .39) : (wide ? -camY * want : 0.0);
     if (_zoom == 0) {
       _zoom = want;
       _top = top;
@@ -170,16 +246,27 @@ class BigTankGame extends Game {
     final f = followed, k = min(1.0, dt * 3);
     var up = 0.0;
     if (f != null) {
-      camX += (f.x - size.x / 2 / _zoom - camX) * k;
-      up = max(0, min(cardHeight - 30, f.y * _zoom - (barHeight + size.y - cardHeight) / 2));
+      final room = wide ? size.x - cardWidth : size.x;
+      camX += (f.x - room / 2 / _zoom - camX) * k;
+      if (wide) camY += (f.y - size.y / 2 / _zoom - camY) * k;
+      if (!wide) up = max(0, min(cardHeight - 30, f.y * _zoom - (barHeight + size.y - cardHeight) / 2));
     }
     lift += (up - lift) * k;
     if (f == null && lift < .5) lift = 0;
-    camX = max(0, min(max(0, tankW - size.x / _zoom), camX));
+    camX = _side(camX);
     onView?.call();
   }
 
-  void pan(double dx) => camX = max(0, min(max(0, tankW - size.x / _zoom), camX - dx / _zoom));
+  /// A tank narrower than the screen stands in the middle.
+  double _side(double x) {
+    final free = tankW - (size.x - (wide && followed != null ? cardWidth : 0)) / _zoom;
+    return free < 0 ? (tankW - size.x / _zoom) / 2 : max(0, min(free, x));
+  }
+
+  void pan(double dx, [double dy = 0]) {
+    camX = _side(camX - dx / _zoom);
+    if (wide && !whole) camY = max(0, min(max(0, tankH - size.y / _zoom), camY - dy / _zoom));
+  }
 
   /// Screen place to tank place.
   ui.Offset toTank(ui.Offset p) => ui.Offset(p.dx / _zoom + camX, (p.dy - _top + lift) / _zoom);
@@ -187,6 +274,7 @@ class BigTankGame extends Game {
   @override
   void update(double dt) {
     world.step(min(.04, dt));
+    pale = pale < paleTo ? paleTo : max(paleTo, pale - dt * 1.3);
     _camera(min(.04, dt));
   }
 
@@ -199,7 +287,8 @@ class BigTankGame extends Game {
       ..scale(_zoom)
       ..clipRect(const ui.Rect.fromLTWH(0, 0, tankW, tankH));
     paintTank(c, water, look);
-    world.draw(c, _zoom * pixelRatio);
+    _fishIn(c, world, _zoom * pixelRatio, pale);
+    if (film case final f?) _image(c, f, const ui.Rect.fromLTWH(0, 0, tankW, tankH));
     c.restore();
   }
 

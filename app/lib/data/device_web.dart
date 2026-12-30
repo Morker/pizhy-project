@@ -42,3 +42,26 @@ external bool? get _standalone;
 external JSObject? get _prompt;
 @JS('pizhyInstall')
 external void _install();
+
+enum Shared { done, cancelled, noMenu }
+
+/// Opens the phone's own share menu with the picture. Browsers have it only on https pages.
+Future<Shared> sharePicture(Uint8List png, String name, String text) async {
+  try {
+    final d = web.ShareData(files: [web.File([png.toJS].toJS, name, web.FilePropertyBag(type: 'image/png'))].toJS, text: text);
+    if (!web.window.navigator.canShare(d)) return Shared.noMenu;
+    await web.window.navigator.share(d).toDart;
+    return Shared.done;
+  } catch (e) {
+    return '$e'.contains('AbortError') ? Shared.cancelled : Shared.noMenu;
+  }
+}
+
+void savePicture(Uint8List png, String name) {
+  final url = web.URL.createObjectURL(web.Blob([png.toJS].toJS, web.BlobPropertyBag(type: 'image/png')));
+  web.HTMLAnchorElement()
+    ..href = url
+    ..download = name
+    ..click();
+  Future.delayed(const Duration(seconds: 20), () => web.URL.revokeObjectURL(url));
+}

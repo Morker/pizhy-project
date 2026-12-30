@@ -1,19 +1,23 @@
 import 'dart:ui' as ui;
 
 import 'package:flame/game.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../art/art.dart';
 import '../art/swim.dart';
 import '../art/tank_games.dart';
+import '../core/bits.dart';
 import '../core/look.dart';
 import '../data/app_state.dart';
 import '../data/catch.dart';
+import 'care.dart';
 import 'catch_card.dart';
 
-Future<void> openTank(BuildContext context, {String? show}) => Navigator.push(
+/// True when the user wants to clean the tank, which happens in the room.
+Future<bool> openTank(BuildContext context, {String? show}) async => await Navigator.push(
   context,
-  PageRouteBuilder<void>(
+  PageRouteBuilder<bool>(
     transitionDuration: const Duration(milliseconds: 450),
     pageBuilder: (_, _, _) => TankScreen(show: show),
     transitionsBuilder: (_, a, _, child) => FadeTransition(
@@ -21,7 +25,7 @@ Future<void> openTank(BuildContext context, {String? show}) => Navigator.push(
       child: ScaleTransition(scale: Tween(begin: .82, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)), child: child),
     ),
   ),
-);
+) ?? false;
 
 /// Inside the tank, with every fish at its real size.
 class TankScreen extends StatefulWidget {
@@ -37,7 +41,9 @@ class _TankState extends State<TankScreen> {
   BigTankGame? _game;
   final _moved = _Ping();
   String? _open;
-  String _fish = '';
+  String _fish = '', _film = '', _look = '';
+  bool? _wide;
+  bool _first = true;
 
   @override
   void didChangeDependencies() {
@@ -48,9 +54,6 @@ class _TankState extends State<TankScreen> {
       g = _game = BigTankGame(list)
         ..look = app.look
         ..onView = _moved.ping;
-      Art.I.bigWater(app.look).then((im) {
-        if (mounted) setState(() => _game!.water = im);
-      });
       _show(widget.show);
     } else if ('$list' != _fish) {
       // keep every fish that did not change exactly where it is
@@ -69,6 +72,30 @@ class _TankState extends State<TankScreen> {
       _show(_open);
     }
     _fish = '$list';
+    final wide = isWide(context);
+    if (wide != _wide) {
+      // on its side the whole tank fits, so it starts with that
+      _wide = wide;
+      g
+        ..wide = wide
+        ..whole = wide && _open == null;
+    }
+    if ('${app.look.toJson()}' != _look) {
+      _look = '${app.look.toJson()}';
+      g.look = app.look;
+      Art.I.bigWater(app.look).then((im) {
+        if (mounted) setState(() => _game!.water = im);
+      });
+    }
+    if ('${app.dirt}' != _film) {
+      _film = '${app.dirt}';
+      Art.I.dirt(app.dirt).then((im) {
+        if (mounted) _game!.film = im;
+      });
+    }
+    if (_first) g.pale = app.pale * 1.0;
+    _first = false;
+    g.paleTo = app.pale * 1.0;
     g.pixelRatio = MediaQuery.devicePixelRatioOf(context);
     g.barHeight = MediaQuery.paddingOf(context).top + 60;
   }
@@ -94,7 +121,7 @@ class _TankState extends State<TankScreen> {
     } else if (_open != null) {
       setState(() => _show(null));
     } else if (p.dy >= 0 && p.dy <= BigTankGame.tankH) {
-      g.world.dropFood(p.dx);
+      feedFish(context, () => g.world.dropFood(p.dx));
     }
   }
 
@@ -113,9 +140,11 @@ class _TankState extends State<TankScreen> {
     });
   }
 
+  Widget _cleanPill(AppState app) => Pill(icon: const Ico('wipe', size: 21, color: C.deep), text: app.t('gClean'), onTap: () => Navigator.pop(context, true));
+
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context), g = _game!, card = _open == null ? null : app.byId(_open!), pad = MediaQuery.paddingOf(context);
+    final app = App.of(context), wide = isWide(context), g = _game!, card = _open == null ? null : app.byId(_open!), pad = MediaQuery.paddingOf(context);
     final mid = Color.fromARGB(255, Art.I.lights[app.look.light]!.water[1].$1.round(), Art.I.lights[app.look.light]!.water[1].$2.round(), Art.I.lights[app.look.light]!.water[1].$3.round());
     return PopScope(
       canPop: card == null,
@@ -135,25 +164,19 @@ class _TankState extends State<TankScreen> {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapUp: (d) => _tap(d.localPosition),
-                  onHorizontalDragUpdate: (d) {
+                  onPanUpdate: (d) {
                     if (_open != null) setState(() => _show(null));
-                    g.pan(d.delta.dx);
+                    g.pan(d.delta.dx, d.delta.dy);
                   },
                   child: GameWidget(game: g),
                 ),
               ),
-              Positioned(
+              const Positioned(
                 left: 0,
                 right: 0,
                 top: 0,
                 height: 150,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, .55, 1], colors: [C.bar.withValues(alpha: .82), C.bar.withValues(alpha: .5), C.bar.withValues(alpha: 0)]),
-                    ),
-                  ),
-                ),
+                child: TopShade(),
               ),
               Positioned(
                 left: 10,
@@ -173,21 +196,25 @@ class _TankState extends State<TankScreen> {
                         ],
                       ),
                     ),
+                    if (wide && app.cleanDue) _cleanPill(app),
+                    if (!app.phoneOnSide) ...[const SizedBox(width: 8), IconBtn('turn', app.t(app.sideways ? 'turnUp' : 'turnWide'), color: C.bar, fg: C.deep, onTap: () => app.setSideways(!app.sideways))],
                   ],
                 ),
               ),
+              if (!wide && app.cleanDue) Positioned(left: 16, top: pad.top + 72, child: _cleanPill(app)),
               Positioned(
                 left: 16,
                 right: 16,
-                bottom: pad.bottom + 90,
+                bottom: pad.bottom + (wide ? 14 : 90),
                 child: IgnorePointer(
                   child: ListenableBuilder(
                     listenable: _moved,
                     builder: (_, _) => Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: wide ? MainAxisAlignment.end : MainAxisAlignment.spaceBetween,
                       children: [
                         _Scale(g),
+                        if (wide) const SizedBox(width: 12),
                         CustomPaint(size: const Size(126, 56), painter: _Map(g)),
                       ],
                     ),
@@ -196,12 +223,13 @@ class _TankState extends State<TankScreen> {
               ),
               Positioned(
                 left: 16,
-                right: 16,
-                bottom: pad.bottom + 18,
+                right: wide ? null : 16,
+                width: wide ? 324 : null,
+                bottom: pad.bottom + (wide ? 14 : 18),
                 child: Row(
                   children: [
                     Expanded(
-                      child: Btn(app.t('feedNow'), icon: 'feed', onTap: app.tank.isEmpty ? null : () => g.world.dropFood(g.camX + g.viewWidth / 2)),
+                      child: Btn(app.t('feedNow'), icon: 'feed', onTap: app.tank.isEmpty ? null : () => feedFish(context, () => g.world.dropFood((g.camX + g.viewWidth / 2).clamp(60, BigTankGame.tankW - 60).toDouble()))),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -212,9 +240,11 @@ class _TankState extends State<TankScreen> {
               ),
               if (card != null)
                 Align(
-                  alignment: Alignment.bottomCenter,
+                  alignment: wide ? Alignment.centerRight : Alignment.bottomCenter,
                   child: _Measured(
-                    onHeight: (h) => g.cardHeight = h,
+                    onSize: (s) => g
+                      ..cardHeight = s.height
+                      ..cardWidth = s.width,
                     child: CatchCard(key: ValueKey(card.id), card, onClose: () => setState(() => _show(null)), onMove: () => _toCollection(card)),
                   ),
                 ),
@@ -229,6 +259,15 @@ class _TankState extends State<TankScreen> {
 class _Ping extends ChangeNotifier {
   bool _gone = false;
   void ping() {
+    // the view can also move while the screen is being laid out
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _tell());
+    } else {
+      _tell();
+    }
+  }
+
+  void _tell() {
     if (!_gone) notifyListeners();
   }
 
@@ -301,7 +340,7 @@ class _Map extends CustomPainter {
       );
     if (g.zoom == 0) return;
     c.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(g.camX * k, 0, (g.viewWidth * k).clamp(0, s.width - g.camX * k), s.height).deflate(1), const Radius.circular(7)),
+      RRect.fromRectAndRadius(_seen(s, k).deflate(1), const Radius.circular(7)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
@@ -309,22 +348,28 @@ class _Map extends CustomPainter {
     );
   }
 
+  /// The part of the tank on screen.
+  Rect _seen(Size s, double k) {
+    final h = g.wide && !g.whole ? g.size.y / g.zoom : BigTankGame.tankH, y = g.wide && !g.whole ? g.camY : 0.0;
+    return Rect.fromLTWH(g.camX * k, y * k, g.viewWidth * k, h * k).intersect(Offset.zero & s);
+  }
+
   @override
   bool shouldRepaint(_Map o) => true;
 }
 
-/// Tells how tall its child is, so the view can keep the fish above the card.
+/// Tells how big its child is, so the view can keep the fish above the card.
 class _Measured extends StatefulWidget {
-  const _Measured({required this.child, required this.onHeight});
+  const _Measured({required this.child, required this.onSize});
   final Widget child;
-  final ValueChanged<double> onHeight;
+  final ValueChanged<Size> onSize;
   @override
   State<_Measured> createState() => _MeasuredState();
 }
 
 class _MeasuredState extends State<_Measured> {
   void _tell() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (mounted) widget.onHeight(context.size?.height ?? 0);
+    if (mounted) widget.onSize(context.size ?? Size.zero);
   });
   @override
   Widget build(BuildContext context) {

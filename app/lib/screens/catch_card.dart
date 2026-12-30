@@ -106,8 +106,9 @@ class CatchCard extends StatelessWidget {
         ],
       ),
     );
+    final wide = isWide(context), size = MediaQuery.sizeOf(context);
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .72),
+      constraints: wide ? BoxConstraints(maxWidth: 340, maxHeight: size.height) : BoxConstraints(maxHeight: size.height * .72),
       child: Panel(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
         child: Column(
@@ -122,7 +123,7 @@ class CatchCard extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(16),
                       child: SizedBox(
-                        height: 150,
+                        height: wide ? 110 : 150,
                         child: Stack(
                           children: [
                             Positioned.fill(

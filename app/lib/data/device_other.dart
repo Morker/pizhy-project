@@ -11,3 +11,8 @@ bool get canInstall => false;
 bool get isApple => false;
 Future<void> install() async {}
 String get deviceLanguage => 'en';
+
+enum Shared { done, cancelled, noMenu }
+
+Future<Shared> sharePicture(Uint8List png, String name, String text) async => Shared.done;
+void savePicture(Uint8List png, String name) {}

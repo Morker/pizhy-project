@@ -6,21 +6,31 @@ import '../core/fish.dart';
 import '../core/look.dart';
 import '../data/app_state.dart';
 import '../data/catch.dart';
+import 'badges.dart';
 import 'catch_card.dart';
 import 'swap_tank.dart';
 import 'tank_screen.dart';
 
 /// Every catch, and which fish are still to be caught.
 class CollectionView extends StatefulWidget {
-  const CollectionView({super.key, required this.onSnap, required this.onSeeTank});
+  const CollectionView({super.key, required this.onSnap, required this.onSeeTank, this.onClean});
   final VoidCallback onSnap, onSeeTank;
+  final VoidCallback? onClean;
   @override
-  State<CollectionView> createState() => _CollectionState();
+  State<CollectionView> createState() => CollectionState();
 }
 
-class _CollectionState extends State<CollectionView> {
-  bool _kinds = false, _byLong = false;
+class CollectionState extends State<CollectionView> {
+  /// 0 catches, 1 fish, 2 badges.
+  int _tab = 0;
+  bool _byLong = false;
   String _only = '';
+
+  void showBadges() => setState(() => _tab = 2);
+
+  Future<void> _see(String id) async {
+    if (await openTank(context, show: id)) widget.onClean?.call();
+  }
 
   Future<void> _open(Catch c) => showModalBottomSheet<void>(
     context: context,
@@ -36,7 +46,7 @@ class _CollectionState extends State<CollectionView> {
         onSee: now.inTank
             ? () {
                 Navigator.pop(sheet);
-                openTank(context, show: now.id);
+                _see(now.id);
               }
             : null,
         onPutIn: () {
@@ -67,7 +77,7 @@ class _CollectionState extends State<CollectionView> {
       if (mounted) say(context, app.t('saveBad'), good: false);
       return;
     }
-    if (mounted) say(context, app.t('nowIn', {'f': app.fishName(c.fish)}), action: app.t('seeIt'), onAction: () => openTank(context, show: c.id));
+    if (mounted) say(context, app.t('nowIn', {'f': app.fishName(c.fish)}), action: app.t('seeIt'), onAction: () => _see(c.id));
   }
 
   @override
@@ -82,9 +92,9 @@ class _CollectionState extends State<CollectionView> {
           Bar(app.t('book')),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Seg({false: app.t('tCatch'), true: app.t('tFish')}, _kinds, (v) => setState(() => _kinds = v)),
+            child: Seg({0: app.t('tCatch'), 1: app.t('tFish'), 2: app.t('tBadge')}, _tab, (v) => setState(() => _tab = v)),
           ),
-          Expanded(child: _kinds ? _fish(app) : (all.isEmpty ? _none(app) : _catches(app))),
+          Expanded(child: _tab == 2 ? const BadgeList() : _tab == 1 ? _fish(app) : (all.isEmpty ? _none(app) : _catches(app))),
         ],
       ),
     );
@@ -269,7 +279,7 @@ class _CollectionState extends State<CollectionView> {
                   child: Press(
                     onTap: () => setState(() {
                       _only = f.id;
-                      _kinds = false;
+                      _tab = 0;
                     }),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

@@ -2,7 +2,7 @@
 
 Android fishing log + virtual aquarium for Malaysian anglers. Snap a catch and pick its name; a scan checks it, and that species' pixel-art fish joins your own huge tank. Friends can visit, like, follow and feed your fish. One developer, six-month plan, built in Flutter.
 
-This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **The real app is in `app/` (Flutter). Stage 1 runs as a web app; see `app/HANDOVER.md`.**
+This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **The real app is in `app/` (Flutter). Stages 1 and 2 run as a web app; see `app/HANDOVER.md`.**
 
 ## Rules the user has set (always follow)
 
@@ -89,7 +89,7 @@ The other species are listed under "Species catalogue" in the plan and haven't b
 
 ## Commands
 
-- App (inside `app/`): `node tool/build_web.js` builds it, `node tool/serve_web.js` shows it at http://localhost:5193, `node tool/try_web.js` uses it like a person in real Chrome, `flutter test` runs the tests
+- App (inside `app/`): `node tool/build_web.js` builds it, `node tool/serve_web.js` shows it at http://localhost:5193, `node tool/try_web.js`, `try_stage2.js` and `try_store.js` use it like a person in real Chrome, `flutter test` runs the tests
 
 Only Node.js is needed; there are no packages to install.
 

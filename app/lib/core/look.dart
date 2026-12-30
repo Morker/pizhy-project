@@ -37,6 +37,36 @@ final pizhyTheme = ThemeData(
   textSelectionTheme: const TextSelectionThemeData(cursorColor: C.deep, selectionHandleColor: C.deep, selectionColor: Color(0x556FCDF4)),
 );
 
+/// The phone lies on its side.
+bool isWide(BuildContext c) {
+  final s = MediaQuery.sizeOf(c);
+  return s.width >= 560 && s.width > s.height * 1.2;
+}
+
+/// Keeps a page with text at a comfortable width when the phone lies on its side.
+class Narrow extends StatelessWidget {
+  const Narrow(this.child, {super.key});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: C.paper,
+    child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 620), child: child)),
+  );
+}
+
+/// Makes white words readable at the top of a picture.
+class TopShade extends StatelessWidget {
+  const TopShade({super.key});
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, .55, 1], colors: [C.bar.withValues(alpha: .82), C.bar.withValues(alpha: .5), C.bar.withValues(alpha: 0)]),
+      ),
+    ),
+  );
+}
+
 class Ico extends StatelessWidget {
   const Ico(this.name, {super.key, this.size = 24, this.color = C.ink});
   final String name;
@@ -279,7 +309,8 @@ OverlayEntry? _note;
 /// A short message near the top, with an optional button.
 void say(BuildContext context, String text, {bool good = true, String? action, VoidCallback? onAction}) {
   _note?.remove();
-  final overlay = Overlay.of(context, rootOverlay: true);
+  // a message can also be sent from the navigator itself, after its screens were closed
+  final overlay = context is StatefulElement && context.state is NavigatorState ? (context.state as NavigatorState).overlay! : Overlay.of(context, rootOverlay: true);
   late final OverlayEntry e;
   void close() {
     if (_note != e) return;

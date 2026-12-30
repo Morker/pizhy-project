@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><script src="swim.js"></script><script src="room-art.js"></script><script src="capsule-art.js"></script><script src="badge-art.js"></script>
+<script>
+(async () => {
+  const send = (u, b) => fetch(u, { method: 'POST', body: b }), save = async (n, c) => send('/save/' + n + '.png', await new Promise(r => c.toBlob(r, 'image/png')));
+  try {
+    await RoomArt.ready; const { TANKS, LIGHTS, kit } = RoomArt, { cnv, WALLS, RUGS, DECOR, LAMPS, CORNERS, VIEWS, PICS } = kit, base = { light: 'soft' };
+    // shop pictures, 208 x 160. The floor and table names come from the exported room layers
+    const ids = { tank: Object.keys(TANKS), light: Object.keys(LIGHTS), inside: Object.keys(DECOR), wall: Object.keys(WALLS), rug: Object.keys(RUGS), window: Object.keys(VIEWS), picture: Object.keys(PICS), floor: ['cement', 'board', 'terrazzo', 'deck', 'peranakan'], stand: ['table', 'rack', 'drums', 'cabinet', 'marble', 'perahu'] };
+    for (const c in ids) for (const id of ids[c]) await save(`shop_${c}_${id}`, RoomArt.thumb(c, id, base));
+    for (const [c, o] of [['lamp', LAMPS], ['corner', CORNERS]]) for (const id in o) await save(`shop_${c}_${id}`, ['lantern', 'traffic', 'stool', 'fan', 'arcade', 'gacha'].includes(id) ? CapsuleArt.picture(c, id) : RoomArt.thumb(c, id, base));
+    // the machine in parts, half size: the app moves the capsules, the handle and the token
+    const { machine, half, token, spr, oval, box, R, parts } = CapsuleArt.raw; machine(); await save('cap_body', parts().body); await save('cap_glass', parts().glass);
+    for (const lv in CapsuleArt.LV) for (const D of [34, 88]) for (const top of [0, 1]) await save(`cap_${lv}_${D}_${top ? 'top' : 'low'}`, half(lv, top, D));
+    const tk = cnv(16, 16); tk.getContext('2d').imageSmoothingEnabled = false; token(tk.getContext('2d'), 8, 8, 16); await save('cap_token', tk);
+    const small = f => { const c = cnv(32, 32), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(.5, .5); spr(g, 0, 0, 64, 64, f); return c };
+    await save('cap_knob', small(k => { oval(k, '#c5d6df', 32, 33, 25, 25); oval(k, '#e4eef3', 31, 31, 22, 22) }));
+    await save('cap_handle', small(k => { k.translate(32, 32); box(k, '#8f2830', -9, -29, 18, 58, 8); box(k, '#d9494c', -7, -28, 14, 54, 7); R(k, '#f28a7c', -5, -24, 4, 44); oval(k, '#8f2830', 0, 0, 4, 4) }));
+    await save('sponge', CapsuleArt.sponge());
+    // medals, with the approved toman inside
+    const toman = await (await fetch('assets/fish-toman.png')).blob(), url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(toman) });
+    for (const id in badgeArt.LEVEL) for (const off of [0, 1]) { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(badgeArt(id, !!off).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" font-family="Sofia Sans, Arial, sans-serif" ').replace('assets/fish-toman.png', url)); await im.decode(); const c = cnv(360, 360); c.getContext('2d').drawImage(im, 0, 0, 360, 360); await save(`medal_${id}${off ? '_off' : ''}`, c) }
+    await send('/done');
+  } catch (e) { await send('/fail', String(e.stack || e)) }
+})();
+</script>

@@ -685,6 +685,7 @@ class _AddedState extends State<Added> {
                 Semantics(liveRegion: true, child: Text(c.inTank ? app.t('c.added', v) : app.t('inBook', {'f': app.fishName(c.fish)}), style: title(29))),
                 const SizedBox(height: 16),
                 fact('ok', app.t('c.safe'), C.leaf),
+                if (app.lastCoins > 0) fact('coin', app.t('c.coins', {'n': app.lastCoins}), const Color(0xFFFFB35C)),
                 fact('wait', app.t('c.notChecked'), C.ink),
                 if (c.fish == unknownId) fact('info', app.t('c.unknownNote'), C.ink),
                 const SizedBox(height: 10),

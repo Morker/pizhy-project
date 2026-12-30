@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,21 +60,9 @@ class _PizhyState extends State<PizhyApp> {
       supportedLocales: const [Locale('en', 'GB'), Locale('ms')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: pizhyTheme,
-      builder: (c, child) => ColoredBox(
-        color: C.bar,
-        // on a computer the app keeps the width of a phone
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: LayoutBuilder(
-              builder: (c, box) => MediaQuery(
-                data: MediaQuery.of(c).copyWith(size: box.biggest, padding: _pad(MediaQuery.paddingOf(c)), textScaler: MediaQuery.textScalerOf(c).clamp(maxScaleFactor: 1.3)),
-                child: ClipRect(child: child),
-              ),
-            ),
-          ),
-        ),
-      ),
+      // lists can also be dragged with a mouse
+      scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+      builder: (c, child) => Frame(state: s, child: child!),
       home: s != null
           ? const HomeScreen()
           : Scaffold(
@@ -98,6 +89,53 @@ class _PizhyState extends State<PizhyApp> {
     );
     return s == null ? app() : App(state: s, child: ListenableBuilder(listenable: s, builder: (_, _) => app()));
   }
+}
+
+/// Gives the app its shape: upright like a phone, also on a computer, or on its side.
+class Frame extends StatelessWidget {
+  const Frame({super.key, required this.child, this.state});
+  final AppState? state;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: C.bar,
+    child: LayoutBuilder(
+      builder: (c, box) {
+        final s = state, w = box.maxWidth, h = box.maxHeight, phoneOnSide = w >= 560 && w > h * 1.2 && h < 560;
+        if (s != null && s.phoneOnSide != phoneOnSide) {
+          // turning the phone itself takes over from the button
+          s.phoneOnSide = phoneOnSide;
+          if (phoneOnSide && s.sideways) WidgetsBinding.instance.addPostFrameCallback((_) => s.setSideways(false));
+        }
+        final upright = s?.upright ?? false, side = (s?.sideways ?? false) && !upright;
+        final (turns, size) = phoneOnSide
+            ? (upright ? 3 : 0, upright ? Size(math.min(h, 520), w) : Size(w, h))
+            : !side
+            ? (0, Size(math.min(w, 520), h))
+            : w >= 700
+            ? (0, Size(math.min(w, 900), math.min(h, 430)))
+            : (1, Size(h, math.min(w, 520)));
+        final m = MediaQuery.of(c), p = m.padding;
+        final pad = switch (turns) {
+          1 => EdgeInsets.fromLTRB(p.top, p.right, p.bottom, p.left),
+          3 => EdgeInsets.fromLTRB(p.bottom, p.left, p.top, p.right),
+          _ => p,
+        };
+        return Center(
+          child: RotatedBox(
+            quarterTurns: turns,
+            child: SizedBox.fromSize(
+              size: size,
+              child: MediaQuery(
+                data: m.copyWith(size: size, padding: _pad(pad), textScaler: m.textScaler.clamp(maxScaleFactor: 1.3)),
+                child: ClipRect(child: child),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }
 
 /// Screens without a status bar still need some air at the top.

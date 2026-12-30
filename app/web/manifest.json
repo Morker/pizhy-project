@@ -8,7 +8,7 @@
   "background_color": "#051a2e",
   "theme_color": "#051a2e",
   "description": "Fishing log and aquarium for Malaysian anglers.",
-  "orientation": "portrait",
+  "orientation": "any",
   "prefer_related_applications": false,
   "icons": [
     {

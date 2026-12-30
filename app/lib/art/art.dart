@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -40,6 +41,11 @@ class Piece {
   /// Offset and size of each clump.
   final List<(double, double)> parts;
   final double small, mid;
+
+  /// Size and place in the big tank, in its 900 x 400 units.
+  double get width => parts.map((q) => q.$1 + image.width * q.$2 / 2).reduce(max) - parts.map((q) => q.$1 - image.width * q.$2 / 2).reduce(min);
+  double get height => image.height * parts.map((q) => q.$2).reduce(max);
+  ui.Rect get box => ui.Rect.fromLTWH(x - width / 2, depth - height, width, height);
 }
 
 /// The finished pictures of one room.
@@ -66,12 +72,15 @@ class Art {
 
   /// Scene places: width, middle, table top.
   static const sceneW = 520.0, sceneH = 844.0, cx = 260.0, top = 470.0, margin = 40.0;
+  static const lampX = 101.0, cornerX = 372.0, pictureAt = ui.Offset(122, 116), windowAt = ui.Offset(278, 118);
+  double standWidth(String tank) => ((_meta['standW'] as Map<String, dynamic>)[tank] as num).toDouble();
 
   static Future<void> load() async {
     final a = I = Art._(jsonDecode(await rootBundle.loadString('assets/art/meta.json')) as Map<String, dynamic>);
     final swim = a._meta['swim'] as Map<String, dynamic>;
     await Future.wait([
       for (final n in ['fish_siakap', 'fish_siakapmerah', 'fish_peacock', 'fish_toman']) a.image(n),
+      a.image('sponge'),
       for (final k in swim.keys) a.image('swim_$k').then((im) => a.swims['swim_$k'] = SwimData(im, swim[k] as Map<String, dynamic>)),
     ]);
   }
@@ -94,8 +103,16 @@ class Art {
   }
 
   static Future<ui.Image> toImage(Pixels p) {
-    final c = Completer<ui.Image>();
-    ui.decodeImageFromPixels(p.data, p.w, p.h, ui.PixelFormat.rgba8888, c.complete);
+    final c = Completer<ui.Image>(), d = Uint8List.fromList(p.data);
+    // Flutter wants see-through colours already dimmed; without this they glow
+    for (var i = 0; i < d.length; i += 4) {
+      final a = d[i + 3];
+      if (a == 255) continue;
+      for (var k = i; k < i + 3; k++) {
+        d[k] = (d[k] * a / 255).round();
+      }
+    }
+    ui.decodeImageFromPixels(d, p.w, p.h, ui.PixelFormat.rgba8888, c.complete);
     return c.future;
   }
 
@@ -148,6 +165,16 @@ class Art {
     return compute(_mix, (base, layers, after, mask, light));
   }
 
+  static final _dirt = <(bool, String, int), ui.Image>{};
+
+  /// The green film of a tank that was not cleaned; [tank] is empty for the big tank.
+  Future<ui.Image?> dirt(int level, [String tank = '']) async {
+    if (level == 0) return null;
+    final t = tanks[tank], size = t == null ? (900, 400) : ((t.w / 2).ceil(), (t.h / 2).ceil());
+    return _dirt[(t == null, tank, level)] ??= await toImage(await compute(_film, (size.$1, size.$2, level)));
+  }
+
+  static Pixels _film((int, int, int) o) => paintDirt(o.$1, o.$2, o.$3);
   static Pixels _water((int, int, Light) o) => paintWater(o.$1, o.$2, o.$3);
 
   static (Pixels, Pixels?) _mix((Pixels, List<(Pixels, int, int)>, List<(Pixels, int, int)>, (Pixels, int, int)?, RoomLight) o) {

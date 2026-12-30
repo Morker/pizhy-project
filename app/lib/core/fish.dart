@@ -11,6 +11,7 @@ class Fish {
   /// Other names people may search for.
   final String also;
   bool get drawn => art != null;
+  bool get sea => water.contains('s');
 }
 
 /// An approved drawing. [cm] is the real length it stands for (2 px = 1 cm).

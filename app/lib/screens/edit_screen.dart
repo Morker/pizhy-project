@@ -11,7 +11,7 @@ import 'pick_fish.dart';
 const baits = ['prawn', 'lure', 'squid'], methods = ['casting', 'jig', 'troll', 'bottom'];
 
 /// Opens the details of a catch. True when the catch was deleted.
-Future<bool> openEditor(BuildContext context, Catch c) async => await Navigator.push(context, MaterialPageRoute<bool>(fullscreenDialog: true, builder: (_) => EditScreen(c))) ?? false;
+Future<bool> openEditor(BuildContext context, Catch c) async => await Navigator.push(context, MaterialPageRoute<bool>(fullscreenDialog: true, builder: (_) => Narrow(EditScreen(c)))) ?? false;
 
 /// Reads a weight typed with a dot or a comma. Null when it is not a weight above 0.
 double? readKg(String s) {

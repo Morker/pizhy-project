@@ -15,23 +15,42 @@ Room, big tank, camera and gallery, fish choice, length, details, collection, se
 - `web/sw.js` keeps the app offline; `tool/build_web.js` fills in its file list, so always build with that.
 - `tool/art/export.js` makes `assets/art` from `design/` (Chrome or Edge). It empties `assets/art` first; move its `ref` folder to `test/reference`. `tool/art/words.js` was a one-time start and would overwrite `words.dart`.
 - Photos are made at most 2000 px long and lose hidden data such as GPS.
-- Left out until they work: store, coins, badges, daily care, Explore, sharing, sideways view, sign-in, photo check. No catch gets a verified badge; the card says the photo is not checked yet.
+- Left out until they work: Explore, sign-in, photo check. No catch gets a verified badge; the card says the photo is not checked yet.
+
+## Stage 2: built as a web app
+Decorate and store, moving decorations, coins, badges and medals, daily care, streaks, tokens, capsule machine, sideways view, sharing a picture of the room. All saved on the device.
+
+- `lib/data/progress.dart` holds every rule and number. `AppState._change` saves coins, items and catches together, one change at a time. `lib/core/room_items.dart` lists the items, prices and prizes.
+- The day changes at midnight in Malaysia. Stage 1 users start their care on the day they get this version. Catches from before get badges, but no 20 coins each.
+- The prize is chosen and saved when the handle is turned. Until stage 3 all of this lives on the phone, so someone could cheat their own app.
+- Sideways: the turn button turns the app; a phone that is really turned takes over. Logging a catch is always upright (`Frame` in `main.dart`).
+- `node tool/art/export.js shop` adds the shop pictures, medals and machine without emptying `assets/art`. After a full export, run it too.
+- Left out, because they cannot be true yet: coin packs, buying Premium (its items can be tried on only), extra coins for verified catches, name in the shared picture, and the settings that need an account (name, alerts, blocked people, sign out, delete account, help and privacy pages).
 
 ## Tested
-On a Windows PC only: 27 automatic tests, and `tool/try_web.js` in Chrome with a pretend camera (add catches, close fully, reopen with no connection, edit, gallery photo date, language). Room and tank backgrounds match the design.
+On a Windows PC only: 48 automatic tests, and three walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) and `tool/try_store.js` (buy, move decorations, reopen). They can run at the same time. Room and tank backgrounds match the design.
+
+## Online
+Since 2026-12-31 the stage 1 build is at **https://pizhy.mightide.online**, on the user's own server with https. `tool/try_web.js` passed against it, including with the network cut.
+
+- Server details are **not here because this repository is public**. Ask the user for them on a new device.
+- The server also runs the user's other sites: touch only Pizhy's own folder and nginx site.
+- To put a new version online: ask the user first, run the tests, `node tool/build_web.js`, then copy `build/web` over the old files (leave out `*.map`, `*.symbols` and `.last_build_id`).
+- Phones get the new version after every open Pizhy page is closed and opened again.
 
 ## Not tested
+- Stage 2 is **not online yet**; the address above still has stage 1.
+- The phone's own share menu (Chrome here has none), rubbing the glass and the sideways view on a real phone, and speed with the green film on a budget phone.
 - **Any real phone:** live camera, installing, speed, iPhone. The user tried over Wi-Fi with `node tool/serve_web.js --phone` and the phone could not reach the PC; the cause was not found.
-- Live camera, installing and offline use need https. Next idea: a temporary Cloudflare link (`cloudflared`). Ask the user first, because it is a download and makes the app public while it is on.
+- Live camera, installing and offline use need https: use the online address above.
 - Malay has not been checked by a Malay speaker.
-- The new-device steps above.
 
 ## Stages
 The product plan is laid out by month; these stages are the build order.
 
 1. **Done, not yet tried on a phone:** room, tank, catch log, collection, saved on the device, offline, English and Malay.
-2. **Next:** decorate and store, coins, badges and medals, daily care, streaks, tokens, capsule machine, phone on its side, sharing, the rest of settings. All saved.
-3. **Firebase:** Google sign-in, sync, photo storage, security rules. The server owns coins, tokens, streak days and capsule prizes. The user creates the Firebase project.
+2. **Done, not yet tried on a phone:** decorate and store, coins, badges and medals, daily care, streaks, tokens, capsule machine, phone on its side, sharing. The rest of settings moved to stages 3 and 5, because it needs an account.
+3. **Next, Firebase:** Google sign-in, sync, photo storage, security rules. The server owns coins, tokens, streak days and capsule prizes. The user creates the Firebase project.
 4. **AI photo check** through the server: match, looks like another fish, refused, no signal. The user chooses the paid AI.
 5. **Friends:** visits, follow, likes, feeding, Explore, notifications, reports, account deletion, and a hidden admin screen only for the owner's account.
 6. **Premium** with Google Play Billing, privacy policy, Play Store release.
@@ -46,10 +65,10 @@ Preview: `node design/serve.js`, then http://localhost:5182/room.html. The previ
 | Room, tank, swimming | `room.js`, `room-art.js`, `swim.js` | Yes |
 | Catch flow, catch card, editing | `catch-flow.js`, `room.js` | Yes, no photo check |
 | Collection, basic settings | `room.js` | Yes |
-| Decorating and store | `room.js`, `room-art.js` | Pictures are in `assets/art`; no screens |
-| Capsule machine | `capsule.js`, `capsule-art.js` | No |
-| Coins, care, badges, medals | `room.js`, `capsule.js`, `badge-art.js` | No |
-| Sideways view, sharing | `room.js` | No; the sideways room art is ready and tested |
+| Decorating and store | `room.js`, `room-art.js` | Yes, except coin packs and buying Premium |
+| Capsule machine | `capsule.js`, `capsule-art.js` | Yes |
+| Coins, care, badges, medals | `room.js`, `capsule.js`, `badge-art.js` | Yes |
+| Sideways view, sharing | `room.js` | Yes; no name in the picture yet |
 | Welcome and sign-in | `room.js` | No, stage 3 |
 | Explore, visits, notifications | `room.js` | No, stage 5 |
 

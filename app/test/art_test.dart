@@ -117,6 +117,12 @@ void main() {
     }
   });
 
+  test('see-through colours do not glow, and wiped glass leaves nothing', () async {
+    final p = Pixels(3, 1)..data.setAll(0, [200, 100, 50, 0, 200, 100, 50, 128, 200, 100, 50, 255]);
+    final d = (await (await Art.toImage(p)).toByteData(format: ui.ImageByteFormat.rawRgba))!.buffer.asUint8List();
+    expect([...d], [0, 0, 0, 0, 100, 50, 25, 128, 200, 100, 50, 255]);
+  });
+
   test('every word has English and Malay, and every fish a unique id', () {
     for (final e in words.entries) {
       expect(e.value.length == 2 && e.value.every((s) => s.trim().isNotEmpty), isTrue, reason: e.key);

@@ -146,3 +146,35 @@ void lightRoom(Pixels p, Pixels base, RoomLight o) {
     }
   }
 }
+
+double _soft(double x, double y) {
+  final i = x.floor(), j = y.floor();
+  final a = x - i, b = y - j, s = a * a * (3 - 2 * a), t = b * b * (3 - 2 * b);
+  return (grain(i, j) * (1 - s) + grain(i + 1, j) * s) * (1 - t) + (grain(i, j + 1) * (1 - s) + grain(i + 1, j + 1) * s) * t;
+}
+
+/// Green water with algae growing in from the edges. [level] is 0 to 3; w x h in art pixels.
+Pixels paintDirt(int w, int h, int level) {
+  final out = Pixels(w, h), d = out.data, big = w > 450, s = big ? 26.0 : 9.0, lv = const [0, .34, .66, 1.0][level];
+  if (level == 0) return out;
+  final green = [rgb('#33602f'), rgb('#4d7f38'), rgb('#6d9c4a')];
+  for (var j = 0; j < h; j++) {
+    for (var i = 0; i < w; i++) {
+      final x = i / w, y = j / h, side = max(0.0, 1 - min(x, 1 - x) * (big ? 14 : 5.5)), low = max(0.0, (y - .66) * 2.6), high = max(0.0, 1 - y * 9) * .5;
+      final e = max(side, max(low, high)), n = _soft(i / s, j / s) * .62 + _soft(i / s * 2.7 + 9, j / s * 2.7) * .38, v = e * .5 + n * .62 + lv * .4 + grain(i, j) * .09, p = (j * w + i) * 4;
+      var c = (86.0, 112.0, 58.0), a = (56 + 92 * lv) * (.72 + n * .5) * (big ? .8 : 1.0);
+      if (v > 1.06) {
+        c = green[v > 1.24 ? 0 : v > 1.14 ? 1 : 2];
+        a = 150.0 + 90 * lv;
+      } else if (grain(i + 3, j + 11) > 1 - .012 * lv) {
+        c = (46.0, 62.0, 34.0);
+        a = 210.0;
+      }
+      d[p] = _byte(c.$1);
+      d[p + 1] = _byte(c.$2);
+      d[p + 2] = _byte(c.$3);
+      d[p + 3] = _byte(a);
+    }
+  }
+  return out;
+}

@@ -1,0 +1,21 @@
+// Uses care, store, capsule machine, badges, sharing and the sideways view in real Chrome. Run: node tool/try_stage2.js [picture folder]
+// The page's clock is moved forward to reach the next days.
+require('./try.js')(5194, 'pizhy-shots-2', async ({ send, js, open, close, until, at, tap, press, shot, need, log, drag, swipeTap, sleep, errors }) => {
+  const later = async days => { await js(`localStorage.shift = ${days}`); await send('Page.reload'); await sleep(1500); await until(/^(Room|Bilik)$/, 200); await sleep(1200) };
+  await sleep(500); await open(); await log('Barramundi', 62); await until('Your siakap is in the tank'); await until('20 coins earned'); await tap('See my tank'); await until('First catch'); await sleep(500); await shot('1-badge'); await tap('Done'); await until('You have 40 coins'); need(true, 'a catch and the first badge pay 20 coins each');
+  await tap('Feed fish'); await until('You have 45 coins'); await until('Day 1', 40); need(true, 'feeding on the first day gives 5 coins and the first token');
+  await later(3); await shot('2-dirty'); await tap('Go inside the tank'); await sleep(1500); await shot('3-dirty-inside'); await tap('Back to the room'); await tap('Clean tank'); await until('Clean the glass'); await sleep(900);
+  const path = []; for (let y = 330; y < 460; y += 26) for (let i = 0; i <= 10; i++) path.push([60 + ((y - 330) / 26 % 2 ? 10 - i : i) * 27, y]); await drag(path); await shot('4-rubbing');
+  await tap('Clean it for me'); await until('The tank is clean'); await tap('Feed fish'); await until('Day 2', 40); await sleep(400); await shot('5-day'); need(true, 'cleaning and feeding: day 2 and another token'); await sleep(7000);
+  await tap('2 days'); await until('Token earned today'); await sleep(400); await shot('6-care'); await tap('Close');
+  await tap('Open the capsule machine'); await until('Put in a token'); await sleep(500); await shot('7-machine'); await press('Put in a token'); const h = await until('Turn the handle'); await sleep(900);
+  await close(); await open(); await tap('Open the capsule machine'); await until('Turn the handle'); need(true, 'closed after the token went in: the token is still in the machine');
+  await press('Turn the handle'); await until('Open the capsule', 60); await sleep(500); await shot('8-capsule'); await close(); await open(); await tap('Open the capsule machine'); await press('Open the capsule'); await until(/Put it in my/); await sleep(600); await shot('9-prize'); need(true, 'closed again: the same capsule was waiting');
+  await tap('Keep it for later'); await tap('Prizes and chances'); await until('1 of 16'); await sleep(500); await shot('10-prizes'); await tap('Back to the machine'); await tap('Back to your room');
+  await tap('Decorate'); await sleep(900); await shot('11-store'); await swipeTap('Corner', 578); await sleep(400); await swipeTap('Gachapon', 670); await sleep(900); await swipeTap('Rug', 578); await sleep(500); await shot('12-rug'); await tap(/^Rug/); await sleep(300); await tap('Done'); await until('My room'); await sleep(900); await shot('14-gachapon');
+  await tap('Share'); await until('Share your room'); await until('Picture of your room', 80); await sleep(500); await shot('15-share'); await tap('Close');
+  await tap('Collection'); await tap('Badges'); await until('1 of 8 badges earned'); await sleep(400); await shot('16-badges'); await tap('Room');
+  await tap('Turn sideways'); await sleep(1800); await shot('17-sideways'); await tap('Go inside the tank'); await sleep(1500); await shot('18-tank-sideways'); await tap('Back to the room'); await tap('Turn upright');
+  await send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 2, mobile: true }); await sleep(2000); await shot('19-phone-turned'); await tap('Decorate'); await sleep(900); await shot('20-store-sideways'); await tap('Done'); need(true, 'sideways works with the button and with the phone');
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await sleep(800); need(!errors.length, 'no errors in the browser' + (errors.length ? ': ' + errors.join('\n').slice(0, 1500) : ''));
+}, `(() => { let s = 0; try { s = (+localStorage.shift || 0) * 864e5 } catch {} const n = Date.now.bind(Date); if (s) Date.now = () => n() + s })()`);

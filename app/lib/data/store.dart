@@ -49,12 +49,13 @@ class Store {
     };
   }
 
-  /// Saves several changes together, with new [photos] by name: all of them, or none.
-  Future<void> save(Iterable<Catch> changed, {Map<String, Uint8List> photos = const {}}) async {
-    final t = _db.transactionList([_catches, _photos], idbModeReadWrite);
+  /// Saves several changes together, with new [photos] and [settings] by name: all of them, or none.
+  Future<void> save(Iterable<Catch> changed, {Map<String, Uint8List> photos = const {}, Map<String, String> settings = const {}}) async {
+    final t = _db.transactionList([_catches, _photos, _settings], idbModeReadWrite);
     await Future.wait([
       for (final p in photos.entries) t.objectStore(_photos).put(p.value, p.key),
       for (final c in changed) t.objectStore(_catches).put(c.toRow(), c.id),
+      for (final s in settings.entries) t.objectStore(_settings).put(s.value, s.key),
     ]);
     await t.completed;
   }

@@ -41,7 +41,7 @@ These are settled; don't reopen them unless the user does. Details are in `docs/
 - **Social:** public tanks, one-way follow, like a catch, feed friends' fish. No comments, trading or leaderboards in v1.
 - **Anti-cheat:** verified badge when an in-app camera photo matches the chosen fish, date and duplicate checks, AI check on gallery uploads and reported catches, user reports.
 - **Money:** premium RM9.90/month or RM79/year; coins for decorations; no ads. Only the server changes coin balances.
-- **Sign-in:** Google only, ages 13+.
+- **Sign-in:** Google only, ages 18+ for the first launch (changed from 13+ on 2026-12-31, because under-18s need a parent's consent).
 - **First goal:** about 100 users within 3 months of launch.
 - **Month 1 of the build** is the species scan plus drawing the first fish sprites, because they are the riskiest parts.
 

@@ -30,10 +30,10 @@ async function checks(kind, env, stored) {
     for (const t of ['', 'a.b.c', g.token('s1', 'n', {}, other), g.token('s1', 'n', { aud: 'another-app' }), g.token('s1', 'n', { iss: 'https://evil.example' }), g.token('s1', 'n', { exp: old }), g.token('s1', 'other'), good.replace(/^[^.]+/, Buffer.from('{"alg":"none"}').toString('base64url'))]) same((await call('POST', 'sign-in', { token: t, nonce: 'n' })).status, 401);
     same((await call('POST', 'sign-in', { token: good, nonce: 'n' })).status, 200);
   });
-  await test('under 13 gets no account and leaves nothing behind; the birthday itself counts', async () => {
+  await test('under 18 gets no account and leaves nothing behind; the birthday itself counts', async () => {
     const t = (await call('POST', 'sign-in', { token: g.token('kid', 'n'), nonce: 'n' })).body.ticket, up = (birth, name = 'budak') => call('POST', 'sign-up', { ticket: t, birth, name });
-    same([(await up('2013-12-02')).body.error, (await up('2013-02-30')).body.error, (await up('2030-01-01')).body.error], ['too_young', 'bad_date', 'bad_date']); same((await db.query("select 1 from pizhy.users where google_sub = 'kid'")).length, 0);
-    same((await call('POST', 'sign-up', { ticket: t + 'x', birth: '1990-01-01', name: 'budak' })).status, 401); same((await up('2013-12-01', undefined)).status, 200); const r = await up('2013-12-01'); same(r.body.user.name, 'budak');
+    same([(await up('2008-12-02')).body.error, (await up('2013-02-30')).body.error, (await up('2030-01-01')).body.error], ['too_young', 'bad_date', 'bad_date']); same((await db.query("select 1 from pizhy.users where google_sub = 'kid'")).length, 0);
+    same((await call('POST', 'sign-up', { ticket: t + 'x', birth: '1990-01-01', name: 'budak' })).status, 401); same((await up('2008-12-01', undefined)).status, 200); const r = await up('2008-12-01'); same(r.body.user.name, 'budak');
     const [u] = await db.query("select * from pizhy.users where google_sub = 'kid'"); assert.ok(!/2013|secret@|Real Name/.test(JSON.stringify(u)), 'no date, email or Google name is kept');
   });
   await test('names are checked and used once, in any letter case', async () => {

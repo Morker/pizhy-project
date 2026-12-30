@@ -24,4 +24,4 @@ For our own PostgreSQL everything is ready in `deploy/`; follow `deploy/README.m
 Changing from one choice to the other later means copying the `pizhy` schema and the photos; nothing does that by itself.
 
 ## What is kept about a person
-Google's number for them (not their Google name, email or picture), the name they chose, their catches and photos, and their room. The date of birth is used once to check for 13 and never stored; an account that exists means 13 or older. Someone under 13 leaves nothing behind. Deleting an account removes everything, photos included.
+Google's number for them (not their Google name, email or picture), the name they chose, their catches and photos, and their room. The date of birth is used once to check for 18 and never stored; an account that exists means 18 or older. Someone under 18 leaves nothing behind. Deleting an account removes everything, photos included.

@@ -148,7 +148,7 @@ Files: `capsule.js` (rules, words, screens), `capsule-art.js` (all pixel art), `
 - Art: 16 prizes, the machine, capsules, sponge and algae to draw or hire.
 - Decide when a new set of prizes comes. A person who plays every day needs one after about 6 weeks.
 - Reword "Daily login / feeding your fish" as feeding only.
-- Check Google Play's and Malaysia's rules on chance prizes before launch, as the app allows ages 13 and up.
+- Check Google Play's and Malaysia's rules on chance prizes before launch, even though the app is for ages 18 and up.
 - Roadmap: this adds work to months 2 and 5.
 
 **Not done:** sound, a history of capsules, prizes in friends' example rooms, testing on a real phone. Malay words need checking.
@@ -238,8 +238,8 @@ The user's words: "at home i need share button to to share my room with the game
 - Steps: welcome with Google sign-in, date of birth, name, then the person's own empty room. No tutorial pages.
 - The welcome shows a finished room (the kelong with the boat table) with fish swimming, so people see what theirs could become. The app must ship with this room, because nobody is signed in yet.
 - Language can be switched on the welcome. The real app should start in the phone's own language.
-- **Age:** 13 or older on the day itself. The next page does not say 13 beforehand, so people are not told what to type. Under 13: no account, the date is not kept, and that phone goes back to the same message if they try again. The build must remember only "too young", not the date.
-- The text promises the date is used only to check age. The build and the privacy policy must match. Suggestion: store only "13 or older".
+- **Age:** 18 or older on the day itself (changed from 13 on 2026-12-31). The next page does not say 18 beforehand, so people are not told what to type. Under 18: no account, the date is not kept, and that phone goes back to the same message if they try again. The build must remember only "too young", not the date.
+- The text promises the date is used only to check age. The build and the privacy policy must match. Suggestion: store only "18 or older".
 - **Order to settle when building:** Google sign-in comes before the age step here, so a child's Google details must be thrown away at once if they are too young. Asking age first would avoid that.
 - **Name:** same rules as in settings. The Google name is never shown or suggested, to protect privacy.
 - People who sign out and return go straight to their room. After deleting an account, they start again from the age step.

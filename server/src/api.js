@@ -8,6 +8,8 @@ const DAY = 86400000, hash = s => createHash('sha256').update(s).digest('hex'), 
 const CATCH = ['fish', 'cm', 'kg', 'photo_hash', 'from_camera', 'caught_at', 'added_at', 'in_tank', 'tank_place', 'bait', 'hide_bait', 'method', 'place', 'see', 'fate', 'notes'];
 class Http extends Error { constructor(status, code) { super(code); this.status = status } }
 
+const MIN_AGE = 18; // younger people need a parent's or guardian's consent in Malaysia. The app's words and the privacy policy say this number too
+
 export function api({ db, google, secret, clientId, now = Date.now, log = console.error }) {
   if (!secret || secret.length < 32) throw Error('SERVER_SECRET must be at least 32 characters');
   const sign = s => createHmac('sha256', secret).update(s).digest('base64url');
@@ -38,7 +40,7 @@ export function api({ db, google, secret, clientId, now = Date.now, log = consol
       return u ? session(db.query, u) : { ticket: ticket(sub) };
     },
     'POST /api/sign-up': async ({ body }) => {
-      const sub = readTicket(body.ticket); if (age(body.birth) < 13) throw new Http(403, 'too_young'); // nothing about this person was stored
+      const sub = readTicket(body.ticket); if (age(body.birth) < MIN_AGE) throw new Http(403, 'too_young'); // nothing about this person was stored
       if (body.name == null) return { ok: true }; // the age step, before a name is picked
       const name = goodName(body.name);
       return db.tx(async q => {

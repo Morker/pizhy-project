@@ -6,7 +6,7 @@ Dec 8, 2026 · @Morvomi
 
 Pizhy (pronounced "pee-zee") is an Android app that turns every catch into a pixel-art fish swimming in the angler's own virtual aquarium. It launches in Malaysia, covers freshwater and saltwater fish, and is built by one developer over 6 months.
 
-- **Who it's for:** Malaysian anglers aged 13+, from kolam pancing regulars to river and boat anglers.
+- **Who it's for:** Malaysian anglers aged 18+ for the first launch, from kolam pancing regulars to river and boat anglers.
 - **Core loop:** catch a fish → snap it and pick its name → the scan checks it → that species' pixel fish joins your tank → tap it for the catch card → friends like it, feed it and follow you.
 - **Store listing:** "Pizhy – Pixel Fishing Aquarium", so the spelling is easy to find.
 - **Goal for the first 3 months after launch:** prove the idea with about 100 users. Revenue is not the goal yet.
@@ -22,7 +22,7 @@ Every decision below is settled for v1; later sections give the detail.
 | Waters | Freshwater and saltwater |
 | Art style | Hi-bit modern pixel art for the fish (9-tone shading, soft outline, scale and fin detail, tail animation); the app UI around it is clean and professional, not pixel-styled |
 | Photo → fish | The user picks the fish name; an AI scan checks the photo against it; a hand-drawn sprite of that species joins the tank. Photos are not converted (changed 30 Dec 2026) |
-| Sign-in | Google Sign-In only; ages 13+ |
+| Sign-in | Google Sign-In only; ages 18+ for the first launch (changed 2026-12-31 from 13+) |
 | Tank | Huge scrollable tank at real scale (9 m × 4 m, about 3 shark-lengths wide; 2 px = 1 cm of fish); 10 fish free, 30 premium; collection book doubles as species checklist |
 | Social | Public tanks; follow (one-way), like each catch, feed friends' fish; no comments, trading or leaderboards |
 | Privacy | Location optional; precision chosen per catch (area name by default); bait and location hideable per catch |

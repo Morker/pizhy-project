@@ -9,10 +9,16 @@ Do these on the server, in a folder of its own holding this `server/` folder. As
 3. Put `deploy/nginx-api.conf` inside Pizhy's own https server block, then `sudo nginx -t` and `sudo systemctl reload nginx`. This file has not been tried with nginx yet.
 4. A daily backup at 4:15 in the morning, in that user's crontab (check the server's time zone):
    `15 4 * * * cd /THE/FOLDER && docker compose -f deploy/compose.yml run --rm backup >> backup.log 2>&1`
-   It keeps 7 days inside the `pizhy_files` volume. **That is on the same machine, so a copy must also be fetched to another place.**
-5. Then put the new app online as before. Phones that open it will ask people to sign in.
+   It keeps 7 days inside the `pizhy_files` volume. That is on the same machine, so step 5 matters.
+5. A copy on another computer: `deploy/fetch-backup.js` there (its first lines explain it). The user chose their own PC on 2026-12-31. On that PC:
+   - turn on drive encryption first (BitLocker), because the copy holds people's photos and places;
+   - make `PizhyBackup/settings.json` in the home folder, saying how to reach the server;
+   - `node server/deploy/fetch-backup.js` once by hand, then `node server/deploy/fetch-backup.js schedule` for every day at 10. A message appears when there has been no fresh copy for 3 days. Neither ssh nor the schedule has been tried yet.
+   - keep a copy of `deploy/.env` in that folder too.
+6. Then put the new app online as before. Phones that open it will ask people to sign in.
 
 ## Later
+- The server is lost: do steps 1 to 3 on a new one, then on the PC `node server/deploy/fetch-backup.js put 2027-01-31`, then restore that day as below. Tested with `node test/docker.js`.
 - Update: `docker compose -f deploy/compose.yml up -d --build`. Tables are added by themselves.
 - Restore: stop the app (`docker compose -f deploy/compose.yml stop app`), `docker compose -f deploy/compose.yml run --rm backup restore 2027-01-31`, start the app. This also brings back catches and accounts deleted since that day, so delete those again.
 - Never use `down -v`: it deletes the database and all photos.

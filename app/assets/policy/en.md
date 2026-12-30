@@ -52,7 +52,7 @@ When you press Share, you choose where that picture goes. The app you share it t
 
 ## Where it is kept
 
-Our server is in **Singapore**, so your data is kept outside Malaysia. [Backup copies are also kept in: place.] Your phone keeps a copy too, so that Pizhy works with no signal.
+Our server is in **Singapore**, so your data is kept outside Malaysia. We also keep a backup copy on our own computer in [Malaysia]. Your phone keeps a copy too, so that Pizhy works with no signal.
 
 Data travels over an encrypted connection. The database cannot be reached from the internet. No system is perfectly safe. If a leak puts you at risk, we will tell you and the Commissioner as the law requires.
 
@@ -65,7 +65,7 @@ Data travels over an encrypted connection. The database cannot be reached from t
 | Sign-in codes | Until you sign out, or 180 days without use |
 | A list of changes already saved, so nothing counts twice | 90 days |
 | Web server records, with IP addresses | About 14 days |
-| Backups | 7 days. Deleted things can remain in a backup until then |
+| Backups | 7 days on the server. The copy on our own computer drops older days each time it fetches a new one, normally every day. Deleted things can remain in a backup until then |
 
 ## Your choices and rights
 

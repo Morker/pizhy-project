@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs inside the backup container. Photos never change once saved, so a backup links to them and takes almost no space.
-# That guards against mistakes, not against losing the machine: a copy must also go somewhere else.
+# That guards against mistakes, not against losing the machine: fetch-backup.js keeps a copy on another computer.
 set -eu
 umask 077
 all=/data/backups; mkdir -p "$all"

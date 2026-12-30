@@ -52,7 +52,7 @@ Apabila anda menekan Kongsi, anda memilih ke mana gambar itu dihantar. Aplikasi 
 
 ## Di mana ia disimpan
 
-Pelayan kami berada di **Singapura**, jadi data anda disimpan di luar Malaysia. [Salinan sandaran juga disimpan di: tempat.] Telefon anda juga menyimpan satu salinan supaya Pizhy boleh digunakan tanpa isyarat.
+Pelayan kami berada di **Singapura**, jadi data anda disimpan di luar Malaysia. Kami juga menyimpan satu salinan sandaran dalam komputer kami sendiri di [Malaysia]. Telefon anda juga menyimpan satu salinan supaya Pizhy boleh digunakan tanpa isyarat.
 
 Data dihantar melalui sambungan yang disulitkan. Pangkalan data tidak boleh dicapai dari internet. Tiada sistem yang selamat sepenuhnya. Jika kebocoran membahayakan anda, kami akan memberitahu anda dan Pesuruhjaya seperti yang dikehendaki undang-undang.
 
@@ -65,7 +65,7 @@ Data dihantar melalui sambungan yang disulitkan. Pangkalan data tidak boleh dica
 | Kod log masuk | Sehingga anda log keluar, atau 180 hari tanpa digunakan |
 | Senarai perubahan yang sudah disimpan, supaya tiada yang dikira dua kali | 90 hari |
 | Rekod pelayan web, termasuk alamat IP | Kira-kira 14 hari |
-| Sandaran | 7 hari. Perkara yang dipadam mungkin kekal dalam sandaran sehingga tempoh itu tamat |
+| Sandaran | 7 hari dalam pelayan. Salinan dalam komputer kami membuang hari yang lebih lama setiap kali ia mengambil salinan baharu, biasanya setiap hari. Perkara yang dipadam mungkin kekal dalam sandaran sehingga tempoh itu tamat |
 
 ## Pilihan dan hak anda
 

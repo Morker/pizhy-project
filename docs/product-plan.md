@@ -4,10 +4,10 @@ Dec 8, 2026 · @Morvomi
 
 ## Overview
 
-Pizhy (pronounced "pee-zee") is an Android app that turns every catch photo into a pixel-art fish swimming in the angler's own virtual aquarium. It launches in Malaysia, covers freshwater and saltwater fish, and is built by one developer over 6 months.
+Pizhy (pronounced "pee-zee") is an Android app that turns every catch into a pixel-art fish swimming in the angler's own virtual aquarium. It launches in Malaysia, covers freshwater and saltwater fish, and is built by one developer over 6 months.
 
 - **Who it's for:** Malaysian anglers aged 13+, from kolam pancing regulars to river and boat anglers.
-- **Core loop:** catch a fish → snap it → a pixel version joins your tank → tap it for the catch card → friends like it, feed it and follow you.
+- **Core loop:** catch a fish → snap it and pick its name → the scan checks it → that species' pixel fish joins your tank → tap it for the catch card → friends like it, feed it and follow you.
 - **Store listing:** "Pizhy – Pixel Fishing Aquarium", so the spelling is easy to find.
 - **Goal for the first 3 months after launch:** prove the idea with about 100 users. Revenue is not the goal yet.
 
@@ -21,56 +21,55 @@ Every decision below is settled for v1; later sections give the detail.
 | Market | Malaysia; Bahasa Melayu + English |
 | Waters | Freshwater and saltwater |
 | Art style | Hi-bit modern pixel art for the fish (9-tone shading, soft outline, scale and fin detail, tail animation); the app UI around it is clean and professional, not pixel-styled |
-| Photo → fish | On-device cutout + pixel converter; AI species suggestion the user confirms; pre-drawn sprite fallback |
+| Photo → fish | The user picks the fish name; an AI scan checks the photo against it; a hand-drawn sprite of that species joins the tank. Photos are not converted (changed 30 Dec 2026) |
 | Sign-in | Google Sign-In only; ages 13+ |
 | Tank | Huge scrollable tank at real scale (9 m × 4 m, about 3 shark-lengths wide; 2 px = 1 cm of fish); 10 fish free, 30 premium; collection book doubles as species checklist |
 | Social | Public tanks; follow (one-way), like each catch, feed friends' fish; no comments, trading or leaderboards |
 | Privacy | Location optional; precision chosen per catch (area name by default); bait and location hideable per catch |
-| Anti-cheat | Verified badge for in-app camera, photo date + duplicate checks, AI check on gallery uploads and reported catches, user reports |
+| Anti-cheat | Verified badge when an in-app camera photo matches the chosen fish, photo date + duplicate checks, AI check on gallery uploads and reported catches, user reports |
 | Money | Premium RM9.90/month or RM79/year; coins (bought or earned) for decorations |
 | Stack | Flutter + Flame + Firebase |
 | Play account | Personal (12-tester closed test required) |
 | First users | Malaysian fishing Facebook groups and TikTok creators |
 
-## Photo to pixel fish
+## Catch to pixel fish
 
-The photo is turned into pixel art on the phone, while a cloud AI call suggests the species; a pre-drawn sprite steps in when the photo is too poor to convert.
+The user picks the fish name and an AI scan checks it against the photo; the tank then shows our hand-drawn sprite of that species. This replaced converting each photo into pixel art on 30 December 2026.
 
-*Diagram: Every catch becomes a pixel fish; a pre-drawn sprite covers poor photos (photo to pixel fish · 6 steps, 1 fallback)*
+*Diagram: The angler picks the fish; the scan checks it (catch to pixel fish · 4 steps, 2 exceptions)*
 
-when the photo is too poor to convert\
-Catch photo · camera or gallery · camera = verified\
-Cut out the fish · ML Kit, on the phone · free, works offline\
-Pixel converter · shrink, hi-bit colours · shade and outline\
-Pixel fish in tank · 2 px = 1 cm of fish · 9 m wide, pan and zoom\
-AI check (cloud) · species guess · not a fish? refused\
-Angler confirms · species in one tap · corrections train AI\
-Pre-drawn sprite · chosen by species · tinted from the photo
+1. The angler snaps the catch, or picks a photo from the gallery.
+2. They choose the fish name and type the length.
+3. The scan checks the photo against the chosen name.
+4. The hand-drawn fish for that species joins the tank, sized to the typed length (2 px = 1 cm).
+5. The real photo stays on the catch card.
 
-The top row runs on the phone, free and offline; the bottom row needs a connection and fills in the species name for the catch card.
+**What the scan does.** One AI call checks three things: does the photo match the chosen fish, is it a fish at all, and is it safe to show.
 
-**The pixel converter, step by step.**
+| Scan result | What happens |
+| --- | --- |
+| Matches the name | Fish is added, with a verified badge if the photo came from the in-app camera |
+| Looks like another fish | The app asks, e.g. "This looks like siakap merah. Change it?" The user can keep their choice, but gets no badge |
+| Not a fish, or unsafe | Photo is refused |
+| No signal | Fish is added now and checked later; no badge until then |
 
-1. ML Kit subject segmentation cuts the fish out of the background.
-2. The cutout is shrunk to real scale, 2 pixels per cm of fish (minimum 32 px, maximum 600 px), so every fish shares one pixel grid and keeps its fin and scale detail.
-3. Colours are mapped to a 9-tone hue-shifted ramp for each part (body, fins, markings): shadows lean cooler, highlights warmer.
-4. Automatic shading follows the body's roundness: a rim light along the back, a pale belly, scale dots on the flank and rays on the fins.
-5. A soft selective outline is added (darker where the edge is in shadow, lighter where light hits it), plus a hand-patterned eye with a highlight.
-6. A second frame with the tail shifted makes the swimming animation.
+A mismatch never blocks the catch, because the scan will sometimes get local fish wrong. User choices and corrections are saved as labelled data, so an own Malaysian-fish model could replace the paid API later.
 
-**Species ID.** One AI call returns the species guess, "is this a fish?" and a safety check. The angler accepts the guess with one tap or picks another species. Each confirmation is saved as labelled training data, so an own Malaysian-fish model can replace the paid API later.
+**Fish not drawn yet.** A species without an approved sprite, or "unknown", shows as a simple generic fish.
 
-**Premium upgrade.** Premium users get extra animation: blinking eyes, fin flutter and special swimming styles. Sprite size is the same for everyone, because it comes from the fish's real length. AI-redrawn pixel art is an experiment for later, because image AI produces uneven pixel grids.
+**Premium upgrade.** Premium users get extra animation: blinking eyes, fin flutter and special swimming styles. Sprite size is the same for everyone, because it comes from the fish's real length.
+
+**Trade-off.** Two fish of the same species and length look the same in the tank. The photo and catch card make each one personal.
 
 ## Catch logging
 
-Only the photo is required, so logging a catch takes about 10 seconds; every other field is optional and editable later.
+The photo, fish name and length are required; every other field is optional and editable later.
 
 | Field | Input | Notes |
 | --- | --- | --- |
-| Photo | In-app camera or gallery | Camera = verified badge |
-| Species | AI suggestion, confirmed with one tap | User can pick another species or "unknown" |
-| Length (cm) | Typed by the user | Sets the sprite's size in the tank |
+| Photo | In-app camera or gallery | Camera photo that matches the fish name = verified badge |
+| Species | Picked by the user from a list | The scan checks it against the photo; "unknown" is allowed |
+| Length (cm) | Typed by the user | Required; sets the sprite's size in the tank |
 | Weight (kg) | Typed by the user |  |
 | Bait / lure | Pick from list or type | Hideable |
 | Method | Casting, jigging, trolling, bottom fishing, other |  |
@@ -83,7 +82,7 @@ Only the photo is required, so logging a catch takes about 10 seconds; every oth
 
 **Location privacy.** Sharing a location is optional. When shared, the angler picks the public precision each time: exact pin, area name (default, e.g. "Tasik Kenyir") or state only. The exact pin is always stored privately for the angler's own stats.
 
-**Offline.** Catches can be logged with no signal. The photo and details are saved on the phone, then uploaded and processed when back online. Until then the fish shows as a "processing" silhouette.
+**Offline.** Catches can be logged with no signal. The photo and details are saved on the phone, then uploaded when back online. The fish joins the tank straight away and is scanned later; it has no verified badge until then.
 
 **Protected species.** When the species is protected or catch-and-release only (e.g. Kelah in some rivers, some sharks and rays), the app shows a friendly "please release" note and tags the catch as released. It never blocks the catch.
 
@@ -119,7 +118,7 @@ Each user gets one free tank showing up to 10 fish; every catch is kept forever 
 
 ## Species catalogue
 
-The catalogue lists 45 fish that Malaysian anglers commonly catch, and species ID and sprite work start from it. Each sprite is drawn to tell its fish apart from the lookalikes named in its row.
+The catalogue lists 45 fish that Malaysian anglers commonly catch, and the scan and sprite work start from it. Each sprite is drawn to tell its fish apart from the lookalikes named in its row.
 
 | Water | Malay name | English name | Lookalikes | Sprite status |
 | --- | --- | --- | --- | --- |
@@ -169,7 +168,7 @@ The catalogue lists 45 fish that Malaysian anglers commonly catch, and species I
 | Sea | Yu | Sharks (several species) |  | Redraw from photo |
 | Sea | Pari | Stingrays |  | Not started |
 
-The names come from general knowledge and have not been checked against a source. Local names vary by state, and scientific names still need confirming before species ID is trained.
+The names come from general knowledge and have not been checked against a source. Local names vary by state, and scientific names still need confirming before the scan is tested.
 
 ## Social
 
@@ -201,12 +200,12 @@ Four layers keep catches honest and photos safe, with paid AI checks used only w
 
 | Layer | What it does | When it runs |
 | --- | --- | --- |
-| Verified badge | Photos taken with the in-app camera get a check mark | Every camera photo |
+| Verified badge | Photos taken with the in-app camera that match the chosen fish get a check mark | Every camera photo |
 | Basic checks | Photo date (EXIF) and duplicate-photo detection | Every photo |
 | AI fake check | Reverse image search + AI-generated image detection | Gallery uploads and reported catches only |
 | Community reports | Users flag a suspicious or inappropriate catch | Any time |
 
-**Photo screening.** The same AI call that suggests the species also checks "is this a fish?" and runs a safety check (nudity, violence). Non-fish or unsafe photos are refused.
+**Photo screening.** The same AI call that checks the species also asks "is this a fish?" and runs a safety check (nudity, violence). Non-fish or unsafe photos are refused.
 
 **Reports.** A catch reported by 3 different users is hidden until reviewed. A simple admin screen inside the app, visible only to the owner's account, lets you approve or remove it.
 
@@ -241,7 +240,7 @@ The collection book is never limited on the free tier.
 | Action | Coins | Limit |
 | --- | --- | --- |
 | Log a catch | +20 | 5 catches a day |
-| Verified catch (in-app camera) | +10 bonus | Same 5 a day |
+| Verified catch (in-app camera, scan matches) | +10 bonus | Same 5 a day |
 | Daily login / feeding your fish | +5 | Once a day |
 | Likes received | +1 each | 20 coins a day |
 | Feeding a friend's fish | +1 (both sides) | Daily limit |
@@ -260,11 +259,10 @@ Flutter + Flame on the phone and Firebase behind it keep the server work small e
 | Aquarium scene | Flame (Flutter 2D engine) | Sprites, swimming paths, tap detection, pan and zoom camera over the 9 m tank |
 | Sign-in | Firebase Auth with Google Sign-In | One tap; no passwords to secure |
 | Database | Cloud Firestore | Built-in offline sync for logging at the water |
-| Photo storage | Cloud Storage for Firebase | Original photos + generated sprites |
+| Photo storage | Cloud Storage for Firebase | Original catch photos |
 | Server logic | Cloud Functions | AI calls, moderation, coin balance, report counting |
-| Fish cutout | Google ML Kit subject segmentation (on device) | Free, fast, works offline |
-| Pixel converter | Own Dart code (on device) | Downscale, palette reduction, shading, outline |
-| Species ID + photo screening | Vision AI API (e.g. Gemini via Firebase) | One call returns species guess, "is it a fish?" and safety result |
+| Fish sprites | Hand-drawn per species, shipped with the app | Same approved quality for every catch; work offline |
+| Species scan + photo screening | Vision AI API (e.g. Gemini via Firebase) | One call returns whether it matches the chosen fish, the likely species, "is it a fish?" and the safety result |
 | Fake-photo check | Reverse image search API (e.g. Google Cloud Vision web detection) | Gallery uploads and reported catches only |
 | Payments | Google Play Billing | Subscription + coin packs |
 | Notifications | Firebase Cloud Messaging |  |
@@ -276,13 +274,13 @@ Flutter + Flame on the phone and Firebase behind it keep the server work small e
 
 ## Art production
 
-The app's own converter makes the fish, a hired pixel artist makes what people look at most, and asset packs fill the rest.
+Each species is drawn once from a good reference photo, a hired pixel artist makes what people look at most, and asset packs fill the rest.
 
-**Style rules (all assets).** Hi-bit modern pixel art, chosen on 8 December 2026 from four test styles: hue-shifted ramps of up to 9 tones per part, a soft selective outline instead of a solid black one, clean silhouettes with no stray pixels, scale dots and fin rays, a hand-patterned eye, and a 2-frame tail animation. The Siakap and Toman test sprites set the quality bar. The app's screens stay clean and professional; only the fish, tank and decorations are pixel art.
+**Style rules (all assets).** Hi-bit modern pixel art, chosen on 8 December 2026 from four test styles: hue-shifted ramps of up to 9 tones per part, a soft selective outline instead of a solid black one, clean silhouettes with no stray pixels, scale dots and fin rays, a hand-patterned eye, and a 2-frame tail animation. The approved siakap, siakap merah and peacock bass sprites set the quality bar. The app's screens stay clean and professional; only the fish, tank and decorations are pixel art.
 
 | Asset | Source | Quantity at launch |
 | --- | --- | --- |
-| Fallback fish sprites | Clean reference image per species; the converter pixelates it at each catch's real length | 30–50 most-caught Malaysian species + 1 generic fish |
+| Fish sprites | Drawn per species from measurements of a clean side-view photo, then shown at each catch's real length | 30–50 most-caught Malaysian species + 1 generic fish |
 | Tank backgrounds | Hired pixel artist | Free tank + river, mangrove, reef themes |
 | Showcase decorations (sampan, kelong, kampung house, kolam pancing) | Hired pixel artist | About 10 |
 | Filler decorations (rocks, plants, coral, bubbles) | Asset packs, recoloured to the palette | About 40 |
@@ -292,20 +290,20 @@ Pixel artist rates in Malaysia and Southeast Asia run roughly RM30–150 per spr
 
 ## Six-month roadmap
 
-The build runs in six one-month phases, starting with the photo-to-pixel-fish converter so the riskiest part is proven first.
+The build runs in six one-month phases, starting with the species scan and the first fish sprites so the riskiest parts are proven first.
 
-*Diagram: The riskiest piece, photo to pixel fish, is proven in month 1 (six-month roadmap · 6 phases, 2 gates)*
+*Diagram: The riskiest pieces, the scan and the sprites, are proven in month 1 (six-month roadmap · 6 phases, 2 gates)*
 
-Gate: pixel fish look good on real photos\
+Gate: scan works, first sprites approved\
 Gate: all features in, stable enough for testers\
-Month 1 · Photo to fish · Google Sign-In, camera · ML Kit cutout, converter · Species ID + confirm\
+Month 1 · Scan and first fish · Google Sign-In, camera · Pick a fish, scan checks it · First species drawn\
 Month 2 · The tank · Flame tank, swimming · Tap fish for catch card · Feeding, collection book · Test on a low-end phone\
 Month 3 · Catch logging · All catch fields, offline · Location privacy per catch · Species checklist, badges · Protected-species note\
 Month 4 · Social · Profiles, follow, likes · Feed, Explore, search · Visit and feed friends' fish · Reports, block, admin · Start recruiting testers\
 Month 5 · Money · Coins, store, decorations · Premium subscription · Themed tanks, notifications · Privacy policy, terms\
 Month 6 · Beta, launch · Closed test, 30–50 testers · Fixes from feedback · Store listing, BM + EN · Launch on Google Play
 
-Month 1 ends with a gate: if converted fish don't look good on real Malaysian catch photos, fix that before building anything else. Tester recruiting starts in month 4 so the 14-day closed test can begin early in month 6. Month 6 starts only once every feature is in and stable, and public launch needs at least 12 testers opted in for 14 days.
+Month 1 ends with a gate: if the scan isn't reliable on real Malaysian catch photos, or the first sprites aren't approved, fix that before building anything else. Drawing more species continues alongside every later month. Tester recruiting starts in month 4 so the 14-day closed test can begin early in month 6. Month 6 starts only once every feature is in and stable, and public launch needs at least 12 testers opted in for 14 days.
 
 ## Beta and launch
 
@@ -317,12 +315,12 @@ The closed beta in month 6 doubles as Google Play's mandatory test for new perso
 
 - Recruit 30–50 testers from Malaysian fishing Facebook groups starting in month 4, so at least 12 stay active for the full 14 days.
 - Run the closed test for at least 3 weeks to leave room for fixes without restarting the clock.
-- Collect feedback on the photo → pixel fish quality first; it is the headline feature.
+- Collect feedback on the scan and the pixel fish first; they are the headline features.
 
 **Getting the first users.**
 
-- Post in Malaysian fishing Facebook groups, showing real members' catches turned into pixel fish.
-- Reach out to TikTok fishing creators; a catch turning into a pixel fish is a natural short video.
+- Post in Malaysian fishing Facebook groups, showing real members' catches beside their pixel fish.
+- Reach out to TikTok fishing creators; a catch joining the tank as a pixel fish is a natural short video.
 - Beta testers become the first public tanks, so Explore isn't empty on launch day.
 
 **Store listing.** Title "Pizhy – Pixel Fishing Aquarium", in English and Bahasa Melayu, with screenshots of a full tank and a catch card. Before launch, check that the name and social handles are free.
@@ -335,7 +333,8 @@ Success in the first 3 months after launch means about 100 users, with roughly 3
 | --- | --- | --- |
 | Sign-ups | 100 | The expected audience size |
 | Weekly active anglers logging a catch | About 30 | Main metric: proves people come back to log |
-| Catches with a converted sprite (not the fallback) | Track; aim for most | Tests the headline feature |
+| Catches where the scan matches the chosen fish | Track; aim for most | Tests the headline feature |
+| Catches shown as the generic fish | Track; aim for few | Shows which species to draw next |
 | Users still active 4 weeks after sign-up | Track | Shows whether the tank keeps people engaged |
 | Paying users (premium or coins) | First few | Validates that people will pay, not revenue |
 
@@ -347,7 +346,7 @@ Firebase Analytics tracks all of these with no extra tools.
 | --- | --- |
 | Google Play developer registration | USD 25, one time |
 | Firebase (Auth, Firestore, Storage, Functions, FCM) | Within free quotas at this size; Cloud Functions need the pay-as-you-go plan |
-| Species ID + safety AI calls | A few ringgit a month at a few hundred photos |
+| Species scan + safety AI calls | A few ringgit a month at a few hundred photos |
 | Reverse image checks | Gallery uploads and reports only; likely within free monthly quota |
 | Pixel artist | One-off; quote after the species list is final |
 
@@ -355,13 +354,13 @@ Google Play keeps a share of subscription and coin-pack revenue; check the curre
 
 ## Risks and open items
 
-The biggest risk is the photo → pixel fish quality, which is why it is built first.
+The biggest risks are the scan's accuracy on local fish and the number of species to draw, which is why both start first.
 
 | Risk | Fallback |
 | --- | --- |
-| Converted fish look poor on real, messy catch photos (hands, boats, bad light) | Lean on pre-drawn species sprites tinted with the photo's colours; improve the converter after launch |
-| Species AI is wrong often for local fish | User confirms every guess; corrections become training data for an own model later |
-| One developer, 6 months: scope slips | Cut in this order: themed tanks, feeding friends' fish, badges. Never cut the converter or offline logging |
+| Too few species drawn by launch | Draw the most-caught fish first; show the rest as a generic fish and add them after launch |
+| The scan is wrong often for local fish | The user's choice always stands, only the badge depends on the scan; corrections become training data for an own model later |
+| One developer, 6 months: scope slips | Cut in this order: themed tanks, feeding friends' fish, badges. Never cut the scan or offline logging |
 | Beta testers drop out before 14 days | Recruit 30–50 testers, not 12 |
 | Fake catches or coin farming | Daily coin cap, verified badge, AI checks, reports |
 | Anglers fear exposing their spots | Location optional, area-level by default, hideable per catch |
@@ -371,7 +370,8 @@ The biggest risk is the photo → pixel fish quality, which is why it is built f
 
 - [ ] Final list of the 30–50 launch species, with Malay and English names
 - [ ] List of protected and catch-and-release species in Malaysia
-- [ ] Pick the species ID and reverse image APIs after testing them on real Malaysian catch photos
+- [ ] Decide what happens when a catch logged offline later turns out not to be a fish
+- [ ] Pick the species scan and reverse image APIs after testing them on real Malaysian catch photos
 - [ ] Get quotes from pixel artists
 - [ ] Check "Pizhy" social handles and domain
 - [ ] Write the privacy policy (PDPA) and terms of use before the beta

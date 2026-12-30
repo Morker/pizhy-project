@@ -1,8 +1,8 @@
 # Pizhy
 
-Android fishing log + virtual aquarium for Malaysian anglers. Snap a catch, and it becomes a pixel-art fish swimming in your own huge tank. Friends can visit, like, follow and feed your fish. One developer, six-month plan, built in Flutter.
+Android fishing log + virtual aquarium for Malaysian anglers. Snap a catch and pick its name; a scan checks it, and that species' pixel-art fish joins your own huge tank. Friends can visit, like, follow and feed your fish. One developer, six-month plan, built in Flutter.
 
-This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **No Flutter code exists yet.** A PC test version of the photo-to-fish converter was started on 2026-12-30 (see below).
+This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **No Flutter code exists yet.**
 
 ## Rules the user has set (always follow)
 
@@ -12,6 +12,7 @@ The full rules are loaded from these files:
 @memory/fish-design-accuracy.md
 @memory/fish-swim-animation.md
 @memory/approved-fish.md
+@memory/scan-not-convert.md
 
 In short:
 
@@ -32,16 +33,16 @@ Write to the user in simple, plain English.
 These are settled; don't reopen them unless the user does. Details are in `docs/product-plan.md`, which you should read before planning or building a feature.
 
 - **Platform:** Android 8+ first; iOS later from the same code. Bahasa Melayu + English.
-- **Stack:** Flutter, Flame (tank), Firebase (Auth, Firestore, Storage, Functions, FCM), ML Kit cutout on the phone, a vision AI for species ID, Google Play Billing.
-- **Photo to fish:** the phone cuts out and converts the photo; AI suggests the species and the user confirms. A pre-drawn sprite is used when the photo is poor.
-- **Catch log:** only the photo is required. Size is typed by the user. Location is optional, with precision chosen per catch. Works offline.
+- **Stack:** Flutter, Flame (tank), Firebase (Auth, Firestore, Storage, Functions, FCM), a vision AI for the species scan, Google Play Billing.
+- **Photo to fish (changed 2026-12-30):** photos are NOT converted to pixels. The user picks the fish name and types the length, an AI scan checks the photo against the name, and our hand-drawn sprite of that species joins the tank. A mismatch asks "change it?" but never blocks. A species not drawn yet shows as a generic fish.
+- **Catch log:** photo, fish name and length are required. Location is optional, with precision chosen per catch. Works offline.
 - **Tank:** 10 fish free, 30 with premium. Every catch stays in the collection book forever.
 - **Social:** public tanks, one-way follow, like a catch, feed friends' fish. No comments, trading or leaderboards in v1.
-- **Anti-cheat:** verified badge for in-app camera photos, date and duplicate checks, AI check on gallery uploads and reported catches, user reports.
+- **Anti-cheat:** verified badge when an in-app camera photo matches the chosen fish, date and duplicate checks, AI check on gallery uploads and reported catches, user reports.
 - **Money:** premium RM9.90/month or RM79/year; coins for decorations; no ads. Only the server changes coin balances.
 - **Sign-in:** Google only, ages 13+.
 - **First goal:** about 100 users within 3 months of launch.
-- **Month 1 of the build** is the photo-to-pixel-fish converter, because it is the riskiest part.
+- **Month 1 of the build** is the species scan plus drawing the first fish sprites, because they are the riskiest parts.
 
 ## Status of the fish sprites
 
@@ -62,7 +63,7 @@ The other species are listed under "Species catalogue" in the plan and haven't b
 
 - Redo toman, ikan merah and shark from good photos, then draw the remaining species.
 - About 3 colour variants per fish. **The user said not for now.** They liked the brighter colours in `pizhy-art/before/fish-peacock-v1.png`.
-- The design screens still show old sprites and old sizes; update them with the current ones.
+- The design screens still show old sprites and old sizes; update them with the current ones. The "Review catch" screen also shows the old flow (AI suggests, user confirms): the user should pick the fish and the scan should check it.
 - Rebuild the swim motion in Flutter/Flame and test it on a budget phone. It has only been tested in a PC browser.
 - Sharks and catfish have different fins, so they need their own animation setup.
 - Open items at the end of the plan (protected species list, API choice, artist quotes, name check, privacy policy).
@@ -82,7 +83,7 @@ The other species are listed under "Species catalogue" in the plan and haven't b
 | `pizhy-art/out/` | Current sprites, comparison pages and `swim.html` |
 | `pizhy-art/before/`, `fish-v3-backup.js` | Older versions, kept for reference |
 | `pizhy-art/ref/siakap-ref.png` | The user's reference photo; the standard for a good photo |
-| `converter/` | Photo-to-fish converter test: `convert.js` (the converter), `index.html` + `serve.js` (test page), `test.js` (checks) |
+| `converter/` | **Shelved 2026-12-30.** Photo-to-fish converter test: `convert.js` (the converter), `index.html` + `serve.js` (test page), `test.js` (checks) |
 | `test-photos/` | The user's real catch photos and saved outlines. Private: ignored by Git |
 | `memory/` | The user's rules and decisions |
 
@@ -97,13 +98,15 @@ Only Node.js is needed; there are no packages to install.
 - Converter test page: `node converter/serve.js`, then open http://localhost:5181
 - Converter checks: `node converter/test.js` (comparison page at http://localhost:5181/test)
 
-## Converter test: how it works and known gaps
+## Converter test (shelved)
+
+The app no longer converts photos, so don't develop this further. Its measuring code can still help draw new species from good photos.
 
 The photo is only measured (outline, fins, colours, markings); `render()` in `pizhy-art/fish.js` draws the sprite. The outline and the nose, tail, eye and gill dots are placed by hand for now; ML Kit does the cutout only on Android.
 
 - **The user doesn't want to outline photos or place dots.** Claude does it and shows only the results.
-- Tried on 2 real siakap photos (2026-12-30): one on a deck, one held up in strong sun. Both gave a usable fish. More species are needed, so the month 1 gate is still open.
-- Fish that are too small or cut off by the photo's edge are flagged as too poor; the app would use the pre-drawn sprite.
+- Tried on 2 real siakap photos (2026-12-30): one on a deck, one held up in strong sun. Both gave a usable fish.
+- Fish that are too small or cut off by the photo's edge are flagged as too poor.
 - In sun-bleached photos only the main colours are used, so markings are weaker.
 - Eye colour, mouth, gill line and side fin use standard shapes, not measurements.
 - Two-colour tails, eye-spots and spiny fin detail are lost. The siakap's anal fin comes out too small.
@@ -112,7 +115,7 @@ The photo is only measured (outline, fins, colours, markings); `render()` in `pi
 
 ## Online versions
 
-These are private and need the same Claude account. They are the live versions; the copies here are from 2026-12-29.
+These are private and need the same Claude account. They are the live versions. The plan and its copies here were updated on 2026-12-30; the design canvas copy is from 2026-12-29.
 
 - Product plan: https://claude.ai/artifact/CQDUaCFpsnUaB7zeyjCGxQ
 - Design canvas: https://claude.ai/artifact/WrFvgfzftubQ8RmbPHiA4P

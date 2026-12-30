@@ -2,7 +2,7 @@
 
 Android fishing log + virtual aquarium for Malaysian anglers. Snap a catch and pick its name; a scan checks it, and that species' pixel-art fish joins your own huge tank. Friends can visit, like, follow and feed your fish. One developer, six-month plan, built in Flutter.
 
-This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **No Flutter code exists yet.**
+This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **The real app is in `app/` (Flutter). Stage 1 runs as a web app; see `app/HANDOVER.md`.**
 
 ## Rules the user has set (always follow)
 
@@ -32,7 +32,7 @@ Write to the user in simple, plain English.
 
 These are settled; don't reopen them unless the user does. Details are in `docs/product-plan.md`, which you should read before planning or building a feature.
 
-- **Platform:** Android 8+ first; iOS later from the same code. Bahasa Melayu + English.
+- **Platform (changed 2026-12-30):** a web app that installs on the phone (PWA) first, made perfect, then Android 8+; iOS later. Same Flutter code for all. Bahasa Melayu + English.
 - **Stack:** Flutter, Flame (tank), Firebase (Auth, Firestore, Storage, Functions, FCM), a vision AI for the species scan, Google Play Billing.
 - **Photo to fish (changed 2026-12-30):** photos are NOT converted to pixels. The user picks the fish name and types the length, an AI scan checks the photo against the name, and our hand-drawn sprite of that species joins the tank. A mismatch asks "change it?" but never blocks. A species not drawn yet shows as a generic fish.
 - **Catch log:** photo, fish name and length are required. Location is optional, with precision chosen per catch. Works offline.
@@ -88,6 +88,8 @@ The other species are listed under "Species catalogue" in the plan and haven't b
 | `memory/` | The user's rules and decisions |
 
 ## Commands
+
+- App (inside `app/`): `node tool/build_web.js` builds it, `node tool/serve_web.js` shows it at http://localhost:5193, `node tool/try_web.js` uses it like a person in real Chrome, `flutter test` runs the tests
 
 Only Node.js is needed; there are no packages to install.
 

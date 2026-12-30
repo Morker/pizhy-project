@@ -1,0 +1,22 @@
+/* The light themes need these; the dark one (t-malam) uses catch-flow.css as is. */
+.t-dalam,.t-laut,.t-perahu,.t-senja,.t-pelampung{--bar:var(--ink);--sheet:#fff;--stage:var(--shallow);--on:#fff;--track:var(--line);--field:#fff;--tag:#fff}
+/* Theme choices. Each one only changes the colours in catch-flow.css. */
+.t-perahu{--ink:#0c2f28;--deep:#00694d;--muted:#45635a;--line:#c8dfd5;--shallow:#d2f0df;--paper:#f3faf6;--board:#ffcd1c;--desk:#dfebe5;--leaf:#00694d;--red:#b3261e}
+.t-senja{--ink:#3a1230;--deep:#7a1f55;--muted:#6f5067;--line:#ead2df;--shallow:#fbdfe6;--paper:#fef7f9;--board:#ffb42e;--desk:#efe4e9;--leaf:#126645;--red:#ad2424}
+.t-pelampung{--ink:#17263b;--deep:#c93a14;--muted:#4d5f73;--line:#d3dde5;--shallow:#dcebf3;--paper:#f7fafc;--board:#ffd43a;--desk:#e2e9ed;--leaf:#126645;--red:#8c1740}
+.t-laut{--ink:#0b2a45;--deep:#0f4c80;--muted:#486176;--line:#cfdee7;--shallow:#d8eff3;--paper:#f4f9fb;--board:#ffc83d;--desk:#dfe9ec;--leaf:#126645;--red:#ad3324}
+.t-dalam{--ink:#061e36;--deep:#0a3760;--muted:#37526a;--line:#b9cddb;--shallow:#a8cfe2;--paper:#e7f0f6;--board:#ffc42e;--desk:#cddce4;--leaf:#126645;--red:#ad3324}
+:is(.t-dalam,.t-laut,.t-perahu,.t-senja,.t-pelampung) :is(.measure .stage,.measure .name small){color:var(--ink)}
+:is(.t-dalam,.t-laut,.t-perahu,.t-senja,.t-pelampung) .status:not(.cam *,.result *){color:var(--ink)}
+.phone{color:var(--ink)}
+.on-dark{color:#fff}
+.page h1,.group>h2{color:#e6f2fa}.page .intro,.group>p{color:#a8c6da}
+.frames{gap:18px}.frames figure{width:234px}.frames figcaption{display:none}
+.shrink{width:234px;height:507px}.shrink .phone{transform:scale(.6)}
+.group{padding:0 0 8px;color:var(--ink)}
+.group>h2{font-size:26px}
+.group>p{max-width:none}
+.why{display:block;max-width:62ch;margin-bottom:14px}
+.sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw i{width:52px;height:52px;border-radius:12px}
+.sw button{margin-left:8px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--deep);color:var(--on);font-weight:700}

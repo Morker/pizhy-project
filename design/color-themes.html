@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pizhy colour themes</title>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..800&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/fish-siakap.png"><link rel="stylesheet" href="catch-flow.css"><link rel="stylesheet" href="color-themes.css"></head>
+<body><div class="page">
+<aside class="live"><h1>Pick a colour theme</h1><p class="intro">Tap “Try it” beside a theme to put it on this working phone.</p>
+<div class="lang" role="group" aria-label="Language"><button>English</button><button>Bahasa Melayu</button></div>
+<div class="theme t-malam"><div class="phone"></div></div></aside>
+<main class="board"></main></div>
+<script src="swim.js"></script><script>
+const pic=[{screen:'measure',fish:'Siakap merah',len:60,from:'cam'},{screen:'mismatch',fish:'Siakap merah',len:60,from:'cam'},{screen:'tank',fish:'Siakap',len:70,from:'cam',still:true}].map(s=>['',s]);
+const theme=(id,name,why)=>[name,`<span class="why">${why}</span><span class="sw">${['ink','deep','shallow','board'].map(v=>`<i style="background:var(--${v})"></i>`).join('')}<button data-theme="${id}">Try it</button></span>`,pic,'t-'+id];
+window.THEME_GROUPS=[
+theme('malam','Laut malam: dark blue','Dark blue screens with light text. Almost no white.'),
+theme('dalam','Laut dalam: the last one, too white','Deep sea blue, with stronger light blue behind the fish.'),
+theme('laut','Laut: the lighter blue from before','Here to compare.'),
+theme('perahu','Perahu: painted fishing boats','Boat green and bright yellow, like the painted wooden boats on the east coast.'),
+theme('senja','Senja: evening at the jetty','Deep plum, soft pink and mango, like the sky when the evening fishing starts.'),
+theme('pelampung','Pelampung: the fishing float','Float orange with dark navy and pale sky. The brightest of the three.')];
+document.addEventListener('click',e=>{const b=e.target.closest('[data-theme]');if(b)document.querySelector('.theme').className='theme t-'+b.dataset.theme});
+</script><script src="catch-flow.js"></script><script>go('measure',{fish:'Siakap merah',len:60})</script></body></html>

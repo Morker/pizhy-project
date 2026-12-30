@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Fishing log and aquarium for Malaysian anglers.">
+  <meta name="theme-color" content="#051a2e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pizhy">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Pizhy</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #051a2e; overscroll-behavior: none; }
+    #start { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; }
+    #start img { width: 112px; height: 112px; border-radius: 26px; }
+  </style>
+</head>
+<body>
+  <div id="start"><img src="icons/Icon-192.png" alt="Pizhy"></div>
+  <script>
+    // the browser's own install question, shown when the user presses Install in settings
+    window.pizhyPrompt = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.pizhyPrompt = e; });
+    addEventListener('appinstalled', () => { window.pizhyPrompt = null; });
+    window.pizhyInstall = () => { const p = window.pizhyPrompt; window.pizhyPrompt = null; p?.prompt(); };
+    addEventListener('flutter-first-frame', () => {
+      document.getElementById('start')?.remove();
+      // Flutter has two drawing engines: tell the offline copy which one this browser loaded
+      const engine = performance.getEntriesByType('resource').some(r => r.name.includes('/canvaskit/chromium/')) ? 'chromium/' : '';
+      navigator.serviceWorker?.register('sw.js?engine=' + engine).catch(() => {});
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><script src="swim.js"></script><script src="room-art.js"></script><script src="capsule-art.js"></script>
+<script>
+const PLAIN_FISH = 'x';
+(async () => {
+  const send = (u, b) => fetch(u, { method: 'POST', body: b }), png = c => new Promise(r => c.toBlob(r, 'image/png'));
+  const save = async (name, c) => send('/save/' + name + '.png', await png(c));
+  try {
+    await RoomArt.ready; const { kit, parts, TANKS, LIGHTS, CX, LX, KX, WIN, PIC, TOP, FOOT = 612, M, standW } = RoomArt, { cnv, spr, R, WALLS, RUGS, DECOR, LAMPS, CORNERS, VIEWS, PICS, IMG } = kit, { STANDS, FLOORS, windowFrame } = parts;
+    const meta = { layers: {}, tanks: {}, lights: LIGHTS, lamps: {}, decor: {}, standW: {}, swim: {} };
+    const put = (c, x, y, w, h, f) => { const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = f((i + x) * 2 + 1, (j + y) * 2 + 1); if (!q) continue; const p = (j * w + i) * 4; d[p] = q[0]; d[p + 1] = q[1]; d[p + 2] = q[2]; d[p + 3] = 255 } g.putImageData(im, 0, 0) };
+    // cut away the empty part and remember where the picture belongs (art pixels, upright room 260 x 422)
+    async function layer(name, c, ax = 0, ay = 0) {
+      const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data; let a = W, b = H, x1 = 0, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { a = Math.min(a, x); b = Math.min(b, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1) }
+      const q = cnv(x1 - a, y1 - b); q.getContext('2d').drawImage(c, -a, -b); meta.layers[name] = [a + ax, b + ay, x1 - a, y1 - b]; await save(name, q);
+    }
+    const scene = (fn, w = 260) => { const c = cnv(w, 422), g = c.getContext('2d', { willReadFrequently: true }); g.scale(.5, .5); g.imageSmoothingEnabled = false; fn(g); return c };
+    const soft = (g, x, y, rx, ry, a) => { const s = g.createRadialGradient(0, 0, 0, 0, 0, 1); s.addColorStop(0, `rgba(8,16,40,${a})`); s.addColorStop(.6, `rgba(8,16,40,${a * .7})`); s.addColorStop(1, 'rgba(8,16,40,0)'); g.save(); g.translate(x, y); g.scale(rx, ry); g.fillStyle = s; g.fillRect(-1, -1, 2, 2); g.restore() };
+    const base = { wall: 'paint', floor: 'cement', stand: 'table', tank: 'standard', light: 'soft', window: '', picture: '', lamp: '', corner: '', rug: '', inside: [] };
+    // walls and floors for the wide room (620 art px); the upright room is the part from x = 180
+    for (const id in WALLS) for (const wide of [0, 1]) {
+      if (!RoomArt.OPEN[id] && !wide) continue; const { c, d } = RoomArt.room({ ...base, wall: id }, { wide, raw: 1, noStand: 1 }), W = c.width, H = 280, b = cnv(W, H), im = b.getContext('2d').createImageData(W, H);
+      const full = wide ? wallFull(id, W, H) : null; im.data.set(full || d.subarray(0, W * H * 4)); b.getContext('2d').putImageData(im, 0, 0); const nm = 'wall_' + id + (RoomArt.OPEN[id] && !wide ? '_up' : ''); await save(nm, b);
+      if (RoomArt.OPEN[id]) { const src = c.getContext('2d').getImageData(0, 0, W, 422), o = cnv(W, 422), oi = o.getContext('2d').createImageData(W, 422); for (let p = 0; p < src.data.length; p += 4) if (src.data[p + 3] && (src.data[p] !== d[p] || src.data[p + 1] !== d[p + 1] || src.data[p + 2] !== d[p + 2])) { for (let k = 0; k < 4; k++) oi.data[p + k] = src.data[p + k] } o.getContext('2d').putImageData(oi, 0, 0); await layer('deck_' + id + (wide ? '' : '_up'), o) }
+    }
+    function wallFull(id, W, H) { // the wide preview only paints the rows it shows; the app also needs the rest
+      const off = RoomArt.geo(1).CX - 260, d = new Uint8ClampedArray(W * H * 4), hex = kit.hex; RoomArt.room({ ...base, wall: id }, { wide: 1, raw: 1, noStand: 1, box: [0, 0, 2, 2] });
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = i * 2 + 1, y = j * 2 + 1, q = y > 547 && !RoomArt.OPEN[id] ? hex(y < 550 ? '#c49a6a' : '#7c5234') : WALLS[id](x - off, y), p = (j * W + i) * 4; d[p] = q[0]; d[p + 1] = q[1]; d[p + 2] = q[2]; d[p + 3] = 255 } return d }
+    const ground = f => (x, y) => { const z = 312 / (y - 300); return f((x - 620) * z, -260 * z) };
+    for (const id in FLOORS) { const c = cnv(620, 142); put(c, 0, 280, 620, 142, ground((u, v) => FLOORS[id](u, v * 1.75))); await save('floor_' + id, c) }
+    for (const id in RUGS) { const c = cnv(620, 422), q = cnv(620, 142); put(q, 0, 280, 620, 142, ground(RUGS[id])); c.getContext('2d').drawImage(q, 0, 280); await layer('rug_' + id, c, -180) }
+    for (const id in STANDS) for (const t in TANKS) { const sw = standW(t); await layer(`stand_${id}_${t}`, scene(g => { soft(g, CX, 606, sw * .62, 20, .75); spr(g, CX - sw / 2 - 50, TOP - 32, sw + 100, 176, k => { k.translate(50, 32); STANDS[id](k, sw) }) })) }
+    await layer('window_shadow', scene(g => R(g, 'rgba(10,20,40,.28)', WIN.x + 6, WIN.y + 8, WIN.w + 4, WIN.h + 2)));
+    for (const id in VIEWS) await layer('window_' + id, scene(g => { spr(g, WIN.x, WIN.y, WIN.w, WIN.h - 8, VIEWS[id], 1); spr(g, WIN.x - 8, WIN.y, WIN.w + 16, WIN.h, k => { k.translate(8, 0); windowFrame(k) }) }));
+    const emptyPhoto = g => { const im = IMG['catch-siakap']; IMG['catch-siakap'] = cnv(1, 1); PICS.photo(g); IMG['catch-siakap'] = im };
+    for (const id in PICS) { const f = id === 'photo' ? emptyPhoto : PICS[id]; await layer('picture_' + id, scene(g => { g.globalAlpha = .3; spr(g, PIC.x + 5, PIC.y + 6, PIC.w, PIC.h, k => { f(k); k.globalCompositeOperation = 'source-in'; R(k, '#0a1428', 0, 0, 200, 200) }, 1); g.globalAlpha = 1; spr(g, PIC.x, PIC.y, PIC.w, PIC.h, f) })) }
+    for (const id in LAMPS) { const l = LAMPS[id]; meta.lamps[id] = { glow: l.glow, col: l.col }; await layer(`lamp_${id}`, scene(g => { soft(g, LX, 598, 44, 11, .55); spr(g, LX - 40, 306, 84, 300, l.base) }));
+      await layer(`lamp_${id}_on`, scene(g => spr(g, LX - 40, 306, 84, 300, l.lit, .82))); await layer(`lamp_${id}_off`, scene(g => spr(g, LX - 40, 306, 84, 300, k => { l.lit(k); k.globalCompositeOperation = 'source-atop'; R(k, 'rgba(20,34,60,.62)', 0, 0, 90, 300) }, .82))) }
+    for (const id in CORNERS) { await layer('corner_' + id, scene(g => { soft(g, KX + 48, 640, 60, 13, .6); spr(g, KX, 416, 98, 230, CORNERS[id]) })); await layer(`corner_${id}_front`, scene(g => spr(g, KX, 416, 98, 230, CORNERS[id]))) }
+    for (const t in TANKS) { const { path, ...o } = TANKS[t]; meta.tanks[t] = o; meta.standW[t] = standW(t); for (const l in LIGHTS) await save(`glass_${t}_${l}`, RoomArt.tankFront({ ...base, tank: t, light: l })) }
+    for (const id in DECOR) { meta.decor[id] = DECOR[id]; await save('decor_' + id, (() => { const im = IMG[DECOR[id].img], c = cnv(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); return c })()) }
+    // swimming fish: body and fins, packed with clear space around each so they never bleed into each other
+    for (const k in SWIM_DATA) { const { w, h, n, src } = SWIM_DATA[k], im = new Image(); im.src = src; await im.decode(); const c = cnv(w, h * n), g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h * n).data, on = (l, x, y) => d[((l * h + y) * w + x) * 4 + 3], L = [];
+      for (let l = 0; l < n; l++) { let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(l, x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1) } L.push({ x0, x1, y0, y1 }) }
+      const t = [], b = []; for (let x = 0; x < w; x++) { let a = -1, z = -1; for (let y = 0; y < h; y++) if (on(0, x, y)) { if (a < 0) a = y; z = y + 1 } t[x] = a; b[x] = z } for (let x = L[0].x0 - 1; x >= 0; x--) { t[x] = t[x + 1]; b[x] = b[x + 1] } for (let x = L[0].x1; x < w; x++) { t[x] = t[x - 1]; b[x] = b[x - 1] }
+      const sm = a => a.map((_, x) => { let s = 0, q = 0; for (let i = -3; i <= 3; i++) { const v = a[x + i]; if (v !== undefined) { s += v; q++ } } return +(s / q).toFixed(3) });
+      let y = 2; for (const o of L) { o.at = y; y += o.y1 - o.y0 + 4 } const o = cnv(w + 4, y), q = o.getContext('2d'); L.forEach((r, l) => q.drawImage(c, r.x0, l * h + r.y0, r.x1 - r.x0, r.y1 - r.y0, r.x0 + 2, r.at, r.x1 - r.x0, r.y1 - r.y0));
+      meta.swim[k] = { w, h, layers: L.map(r => [r.x0, r.x1, r.y0, r.y1, r.at]), top: sm(t), bot: sm(b) }; await save('swim_' + k, o) }
+    for (const f of ['siakap', 'siakapmerah', 'peacock', 'toman']) await send(`/save/fish_${f}.png`, await (await fetch(`assets/fish-${f}.png`)).blob());
+    // reference pictures for the tests: what the preview itself shows
+    const LIVED = { wall: 'plank', floor: 'board', stand: 'table', tank: 'standard', light: 'soft', window: 'sawah', picture: 'calendar', lamp: 'floorlamp', corner: '', rug: '', inside: ['weed', 'rock', 'house'] }, KEL = { wall: 'kelong', floor: 'deck', stand: 'perahu', tank: 'arch', light: 'aurora', window: '', picture: '', lamp: 'pelita', corner: 'rods', rug: '', inside: ['weed', 'house', 'sampan'] };
+    for (const [n, s] of [['start', base], ['lived', LIVED], ['kelong', KEL]]) { for (const wide of [0, 1]) await save(`../../test/reference/room_${n}${wide ? '_wide' : ''}`.replace('../../test/reference/', 'ref/'), RoomArt.room(s, { wide })); await save(`ref/back_${n}`, RoomArt.tankBack(s)); await save(`ref/inside_${n}`, RoomArt.inside(s)) }
+    await send('/save/meta.json', JSON.stringify(meta)); await send('/done');
+  } catch (e) { await send('/fail', String(e.stack || e)) }
+})();
+</script>

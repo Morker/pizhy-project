@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
+<title>Pizhy</title><meta name="theme-color" content="#051a2e">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..800&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/fish-siakap.png"><link rel="stylesheet" href="catch-flow.css"><link rel="stylesheet" href="room.css"><link rel="stylesheet" href="capsule.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#051a2e;overscroll-behavior:none}
+.page{display:block!important;padding:0!important;margin:0!important;max-width:none!important}.live{position:static!important}
+.live>:not(.fitbox),.board{display:none!important}
+.fitbox{position:fixed;left:0;top:0;transform-origin:0 0;margin:0!important}
+#live{margin:0!important;border-radius:0;transform:none!important}
+.begin{position:fixed;inset:0;z-index:99;background:#0a2743;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:28px;overflow:auto}
+.begin h1{font-size:44px;line-height:1;margin:0;font-weight:800}.begin p{margin:0 0 14px;font-size:18px;color:#b7cfe0}.begin .btn{flex:none;max-width:420px}
+.begin[hidden]{display:none}
+.status{display:none!important} /* the drawn clock and signal: a real phone has its own */
+</style></head>
+<body><div class="page roompage">
+<aside class="live"><h1></h1><p class="intro"></p><button class="morerooms"></button>
+<div class="fitbox"><div class="phone" id="live"></div></div>
+<button class="turnphone"></button><div class="jump"><h2></h2><div class="opts"></div></div>
+<div class="lang"><button>English</button><button>Bahasa Melayu</button></div></aside>
+<main class="board"></main></div>
+<div class="begin"><h1>Pizhy</h1><p>Preview. How do you want to start?</p>
+<button class="btn main" data-start="3">First time opening Pizhy</button><button class="btn soft" data-start="1">New user, empty tank</button><button class="btn soft" data-start="0">Regular angler</button><button class="btn soft" data-start="7">A full tank</button><button class="btn soft" data-start="8">Away for 3 days</button><button class="btn soft" data-start="9">Lots of tokens</button><button class="btn soft" data-start="10">One day before a full week</button></div>
+<script src="swim.js"></script><script src="room-art.js"></script><script src="badge-art.js"></script><script src="capsule-art.js"></script><script src="capsule.js"></script><script src="room.js"></script>
+<script>
+/* the drawn phone (390 x 844, or 844 x 390 on its side) fills the real screen */
+const fill = () => { const p = document.querySelector('#live'), side = p.classList.contains('land'), w = side ? 844 : 390, h = side ? 390 : 844, W = innerWidth, H = innerHeight, k = Math.min(W / w, H / h), b = document.querySelector('.fitbox'); b.style.width = w + 'px'; b.style.transform = `translate(${(W - w * k) / 2}px,${(H - h * k) / 2}px) scale(${k})` };
+addEventListener('resize', fill); document.addEventListener('turned', fill); fill();
+document.querySelectorAll('[data-start]').forEach(b => b.onclick = () => { document.querySelectorAll('.jump .opts button')[b.dataset.start].click(); document.querySelector('.begin').hidden = true; document.documentElement.requestFullscreen?.().catch(() => {}); fill() });
+</script></body></html>

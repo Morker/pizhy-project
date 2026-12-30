@@ -7,3 +7,4 @@ Thumbs.db
 test-photos/*
 !test-photos/README.md
 converter/out/
+pizhy-art/out/toman-check.png

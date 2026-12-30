@@ -1,5 +1,5 @@
 - [Pizhy art style](pizhy-art-style.md) — Hi-bit modern pixel fish, professional non-pixel UI (decided 2026-12-08)
 - [Fish design accuracy](fish-design-accuracy.md) — ALWAYS trace fish shape from a real side-view photo; colour at least v2 hi-bit quality
 - [Fish swim animation](fish-swim-animation.md) — Approved 2026-12-29: smooth motion with moving fins; keep as the standard
-- [Approved fish](approved-fish.md) — Only siakap, siakap merah, peacock bass are good; redo all others under the rules
+- [Approved fish](approved-fish.md) — Only siakap, siakap merah, peacock bass and toman are approved; redo all others under the rules
 - [Scan, not convert](scan-not-convert.md) — Photos are only scanned to verify the fish the user picked; the tank shows hand-drawn sprites (decided 2026-12-30)

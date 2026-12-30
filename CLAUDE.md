@@ -19,7 +19,7 @@ In short:
 1. **Fish shape must be 100% true to the real species.** Start from a clean, flat, straight side-view photo of an adult fish. If no good one turns up, ask the user for a photo.
 2. **Use the photo only to measure, never as the art.** Draw smooth curves through the measured points in the house style.
 3. **Get the tell-apart details right.** Many fish look alike; small features separate them. Follow step 2 of `pizhy-art/fish-prompt.md`.
-4. **Colour effort must be at least as good as the three approved sprites** (siakap, siakap merah, peacock bass), using real adult colours.
+4. **Colour effort must be at least as good as the approved sprites** (siakap, siakap merah, peacock bass, toman), using real adult colours.
 5. **Check the sprite side by side with the photo** before showing it.
 6. **Pixel art is only for fish, tank and decorations.** The app's screens are clean, modern and professional, never pixel or game-like.
 7. **Keep the approved swim motion** in `pizhy-art/out/swim.html`. Don't change its feel unless asked.
@@ -46,14 +46,14 @@ These are settled; don't reopen them unless the user does. Details are in `docs/
 
 ## Status of the fish sprites
 
-The user confirmed on 2026-12-29 that **only three fish designs are good: siakap, siakap merah and peacock bass.** Use these three as the quality and style standard. **Every other fish must be redone from scratch under the rules above.** Don't reuse the old shapes or treat them as a reference.
+**Four fish designs are approved: siakap, siakap merah and peacock bass (2026-12-29), and toman (2026-12-30).** Use these four as the quality and style standard. **Every other fish must be redone from scratch under the rules above.** Don't reuse the old shapes or treat them as a reference.
 
 | Fish | Width | Status |
 | --- | --- | --- |
 | Siakap | 140 px | Approved |
 | Siakap merah | 120 px | Approved |
 | Peacock bass | 120 px | Approved |
-| Toman | 98 px | **Redo from a good photo** |
+| Toman | 140 px | Approved 2026-12-30 |
 | Ikan merah | 58 px | **Redo from a good photo** |
 | Shark | 260 px | **Redo from a good photo** |
 
@@ -61,7 +61,7 @@ The other species are listed under "Species catalogue" in the plan and haven't b
 
 ## Backlog
 
-- Redo toman, ikan merah and shark from good photos, then draw the remaining species.
+- Redo ikan merah and shark from good photos, then draw the remaining species.
 - About 3 colour variants per fish. **The user said not for now.** They liked the brighter colours in `pizhy-art/before/fish-peacock-v1.png`.
 - The design screens still show old sprites and old sizes; update them with the current ones. The "Review catch" screen also shows the old flow (AI suggests, user confirms): the user should pick the fish and the scan should check it.
 - Rebuild the swim motion in Flutter/Flame and test it on a budget phone. It has only been tested in a PC browser.

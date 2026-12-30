@@ -10,6 +10,7 @@ import 'core/words.dart';
 import 'data/app_state.dart';
 import 'data/device.dart' as device;
 import 'data/store.dart';
+import 'data/test_room.dart';
 import 'screens/room_screen.dart';
 
 void main() {
@@ -29,7 +30,8 @@ class PizhyApp extends StatefulWidget {
 
 class _PizhyState extends State<PizhyApp> {
   AppState? _state;
-  bool _bad = false;
+  bool _bad = false, _switching = false;
+  AppState? _own, _test;
 
   @override
   void initState() {
@@ -43,6 +45,7 @@ class _PizhyState extends State<PizhyApp> {
       final art = Art.load(), s = widget.state ?? AppState(await Store.open(device.deviceDatabase()), phoneLanguage: device.deviceLanguage);
       if (widget.state == null) await s.load();
       await art;
+      _own = s..onSwitch = _switch;
       if (mounted) setState(() => _state = s);
     } catch (e, at) {
       FlutterError.reportError(FlutterErrorDetails(exception: e, stack: at));
@@ -50,10 +53,31 @@ class _PizhyState extends State<PizhyApp> {
     }
   }
 
+  /// Between the user's own room and the test room. The app always starts in the own room.
+  Future<void> _switch(bool test) async {
+    if (_switching) return;
+    _switching = true;
+    try {
+      if (test && _test == null) {
+        final s = AppState(await Store.open(device.deviceDatabase(), testDatabase), phoneLanguage: device.deviceLanguage, test: true);
+        await s.load();
+        _test = s
+          ..lang = _own!.lang
+          ..onSwitch = _switch;
+      }
+      if (mounted) setState(() => _state = test ? _test : _own);
+    } catch (e, at) {
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: at));
+    } finally {
+      _switching = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = _state, l = device.deviceLanguage == 'ms' ? 1 : 0;
     MaterialApp app() => MaterialApp(
+      key: ValueKey(s?.test ?? false), // the other room starts at its own first screen
       title: 'Pizhy',
       debugShowCheckedModeBanner: false,
       locale: const [Locale('en', 'GB'), Locale('ms')][s?.lang ?? l],

@@ -228,6 +228,39 @@ void main() {
     });
   }
 
+  testWidgets('the test room has only the finished fish and everything unlocked, and leaves the own room alone', (t) async {
+    final a = await start(t, has: (p) => p.coins = 7), before = '${a.progress.toJson()} ${a.look.toJson()}';
+    await t.tap(find.bySemanticsLabel('Tetapan'));
+    await settle(t, 4);
+    for (var i = 0; i < 7; i++) {
+      await t.tapAt(const Offset(200, 40));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    await settle(t, 4);
+    await t.tap(find.text('Buka bilik ujian'));
+    await settle(t, 10);
+    expect(find.text('Bilik ujian'), findsOneWidget);
+    final b = App.read(t.element(find.text('Bilik ujian')));
+    expect([for (final c in b.tank) c.fish], ['siakap', 'siakap_merah', 'peacock_bass', 'toman']);
+    expect(b.badgesDue, isEmpty);
+    expect(roomItems.values.expand((l) => l).every(b.progress.owns), true);
+    expect(b.progress.badges.length, 8);
+    await t.tap(find.bySemanticsLabel(RegExp('Buka mesin kapsul')));
+    await settle(t, 4);
+    await t.tap(find.text('Masukkan token'));
+    await settle(t, 4);
+    expect(b.progress.capsule, Capsule.tokenIn);
+    await t.tap(find.bySemanticsLabel('Kembali ke bilik'));
+    await settle(t, 4);
+    await t.tap(find.bySemanticsLabel('Tetapan'));
+    await settle(t, 4);
+    await t.tap(find.text('Kembali ke bilik sendiri'));
+    await settle(t, 6);
+    expect(find.text('Bilik saya'), findsOneWidget);
+    expect((a.all.length, '${a.progress.toJson()} ${a.look.toJson()}'), (1, before));
+    await end(t);
+  });
+
   testWidgets('the shared picture has the right size, also with a dirty tank', (t) async {
     final a = await start(t, fish: 3, days: 3);
     for (final (story, h) in [(false, 1350), (true, 1920)]) {

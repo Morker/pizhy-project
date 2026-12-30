@@ -27,11 +27,14 @@ Decorate and store, moving decorations, coins, badges and medals, daily care, st
 - `node tool/art/export.js shop` adds the shop pictures, medals and machine without emptying `assets/art`. After a full export, run it too.
 - Left out, because they cannot be true yet: coin packs, buying Premium (its items can be tried on only), extra coins for verified catches, name in the shared picture, and the settings that need an account (name, alerts, blocked people, sign out, delete account, help and privacy pages).
 
+## Test room
+Seven taps on the title "Settings" open a test room: only the fish with a finished drawing (4 now), every item (Premium too), prize and badge, 99,999 coins and 999 tokens. It has its own database (`pizhy-test-2`, filled by `lib/data/test_room.dart`), always says "Test room", and never touches the own room. The app always starts in the own room. Anyone who knows the taps can open it; nothing there is real. When a new fish is approved, give that database a new name so it is filled again. Take it out, or tie it to the owner's account, in stage 5.
+
 ## Tested
-On a Windows PC only: 48 automatic tests, and three walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) and `tool/try_store.js` (buy, move decorations, reopen). They can run at the same time. Room and tank backgrounds match the design.
+On a Windows PC only: 49 automatic tests, and four walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) and `tool/try_test_room.js`. Up to three can run at the same time. Room and tank backgrounds match the design.
 
 ## Online
-Since 2026-12-31 the stage 1 build is at **https://pizhy.mightide.online**, on the user's own server with https. `tool/try_web.js` passed against it, including with the network cut.
+Since 2026-12-31 the stage 2 build is at **https://pizhy.mightide.online**, on the user's own server with https. All four walkthroughs passed against it, test room included. Offline use of stage 2 was tested on the PC only; stage 1 was also tested online with the network cut.
 
 - Server details are **not here because this repository is public**. Ask the user for them on a new device.
 - The server also runs the user's other sites: touch only Pizhy's own folder and nginx site.
@@ -39,7 +42,6 @@ Since 2026-12-31 the stage 1 build is at **https://pizhy.mightide.online**, on t
 - Phones get the new version after every open Pizhy page is closed and opened again.
 
 ## Not tested
-- Stage 2 is **not online yet**; the address above still has stage 1.
 - The phone's own share menu (Chrome here has none), rubbing the glass and the sideways view on a real phone, and speed with the green film on a budget phone.
 - **Any real phone:** live camera, installing, speed, iPhone. The user tried over Wi-Fi with `node tool/serve_web.js --phone` and the phone could not reach the PC; the cause was not found.
 - Live camera, installing and offline use need https: use the online address above.

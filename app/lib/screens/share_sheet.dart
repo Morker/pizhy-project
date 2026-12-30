@@ -44,8 +44,8 @@ Future<Uint8List> roomPicture(AppState app, {required bool story}) async {
   final y = h - foot, n = app.all.length;
   text('Pizhy', 56, y + 126, type(118, weight: 800, color: Colors.white, height: 1));
   text(app.t('tagline'), 58, y + 190, type(36, weight: 500, color: C.muted, height: 1), max: 960);
-  text(app.t('sRoomMine'), w - 58, y + 88, type(42, weight: 700, color: Colors.white, height: 1), right: true);
-  if (n > 0) text(app.t('sFish', {'n': n}), w - 58, y + 134, type(34, weight: 500, color: C.deep, height: 1), right: true);
+  text(app.t(app.test ? 'testRoom' : 'sRoomMine'), w - 58, y + 88, type(42, weight: 700, color: Colors.white, height: 1), right: true);
+  if (n > 0 && !app.test) text(app.t('sFish', {'n': n}), w - 58, y + 134, type(34, weight: 500, color: C.deep, height: 1), right: true);
   final pic = r.endRecording(), im = await pic.toImage(w.toInt(), h.toInt()), data = await im.toByteData(format: ui.ImageByteFormat.png);
   pic.dispose();
   im.dispose();

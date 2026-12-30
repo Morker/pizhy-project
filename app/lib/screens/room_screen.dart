@@ -392,7 +392,7 @@ class RoomState extends State<RoomView> with SingleTickerProviderStateMixin {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(app.t('room'), style: title(24, Colors.white)),
+                              Text(app.t(app.test ? 'testRoom' : 'room'), style: title(24, Colors.white)),
                               const SizedBox(height: 2),
                               Text(app.t('fish', {'n': n, 'm': app.maxFish}), style: type(16, weight: 500, color: const Color(0xFFD3E6F2))),
                             ],

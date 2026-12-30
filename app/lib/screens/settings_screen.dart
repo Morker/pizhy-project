@@ -5,8 +5,23 @@ import '../data/app_state.dart';
 import '../data/catch.dart';
 import '../data/device.dart' as device;
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+  @override
+  State<SettingsScreen> createState() => _SettingsState();
+}
+
+class _SettingsState extends State<SettingsScreen> {
+  int _taps = 0;
+
+  /// Seven taps on the title offer the test room.
+  Future<void> _title() async {
+    final app = App.read(context);
+    if (app.test || app.onSwitch == null || ++_taps < 7) return;
+    _taps = 0;
+    if (await ask(context, title: app.t('testT'), text: app.t('testP'), no: app.t('cancel'), yes: app.t('testGo'))) app.onSwitch!(true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = App.of(context);
@@ -30,11 +45,22 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          Bar(app.t('setT'), backLabel: app.t('back'), onBack: () => Navigator.pop(context)),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: _title,
+            child: Bar(app.t('setT'), backLabel: app.t('back'), onBack: () => Navigator.pop(context)),
+          ),
           Expanded(
             child: ListView(
               padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.paddingOf(context).bottom),
               children: [
+                if (app.test)
+                  box('testRoom', [
+                    Text(app.t('testIn'), style: small),
+                    const SizedBox(height: 10),
+                    Btn(app.t('testOut'), kind: Kind.soft, onTap: () => app.onSwitch?.call(false)),
+                  ]),
                 head('sApp'),
                 box('langT', [Seg(const {0: 'English', 1: 'Bahasa Melayu'}, app.lang, app.setLang)]),
                 if (!device.installed)

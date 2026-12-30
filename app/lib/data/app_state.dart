@@ -11,6 +11,7 @@ import '../core/words.dart';
 import 'catch.dart';
 import 'progress.dart';
 import 'store.dart';
+import 'test_room.dart';
 
 /// A catch being logged. Only photo, fish and length are needed.
 class NewCatch {
@@ -24,8 +25,14 @@ class NewCatch {
 }
 
 class AppState extends ChangeNotifier {
-  AppState(this.store, {String phoneLanguage = 'en', this.now = DateTime.now}) : lang = phoneLanguage == 'ms' ? 1 : 0;
+  AppState(this.store, {String phoneLanguage = 'en', this.now = DateTime.now, this.test = false}) : lang = phoneLanguage == 'ms' ? 1 : 0;
   final Store store;
+
+  /// This is the test room, see test_room.dart.
+  final bool test;
+
+  /// Opens the test room (true) or the user's own room.
+  void Function(bool test)? onSwitch;
 
   /// The clock, so the tests can move it.
   DateTime Function() now;
@@ -40,7 +47,10 @@ class AppState extends ChangeNotifier {
   int get today => dayOf(now());
   List<Catch> _all = [];
 
-  int get maxFish => freeFish;
+  int get maxFish => test ? 30 : freeFish;
+
+  /// The fish of the collection page. The test room has only the finished ones.
+  List<Fish> get kinds => test ? testFish : fishList;
 
   /// The user turned the app on its side with the button; [phoneOnSide]: the phone itself is turned.
   bool sideways = false, phoneOnSide = false;
@@ -75,11 +85,20 @@ class AppState extends ChangeNotifier {
     placeSee = SeePlace.values.asNameMap()[s['place_see']] ?? placeSee;
     if (s['look'] case final l?) look = RoomLook.fromJson(jsonDecode(l) as Map<String, dynamic>);
     if (s['progress'] case final p?) progress = Progress.fromJson(jsonDecode(p) as Map<String, dynamic>);
+    if (test && s['progress'] == null) await _fillTest();
     _all = await store.catches();
     // catches from before daily care existed: the care starts today
     if (_all.isNotEmpty && progress.startDay == null) await _change((p) => p.startDay = today);
     notifyListeners();
   }
+
+  Future<void> _fillTest() async {
+    progress = await fillTestRoom(store, now());
+    await store.setSetting('progress', jsonEncode(progress.toJson()));
+  }
+
+  /// The test room has every prize, but its machine keeps working.
+  bool get machineEmpty => !test && progress.hasAllPrizes;
 
   // ---------- words ----------
   String t(String key, [Map<String, Object> v = const {}]) {
@@ -183,7 +202,7 @@ class AppState extends ChangeNotifier {
 
   /// Uses one token. Token and capsule are saved, so leaving halfway loses nothing.
   Future<void> putToken() => _change((p) {
-    if (p.capsule != Capsule.none || p.tokens < 1 || p.hasAllPrizes) throw StateError('No token can go in');
+    if (p.capsule != Capsule.none || p.tokens < 1 || machineEmpty) throw StateError('No token can go in');
     p
       ..tokens -= 1
       ..capsule = Capsule.tokenIn;

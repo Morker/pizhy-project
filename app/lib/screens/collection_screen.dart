@@ -262,11 +262,11 @@ class CollectionState extends State<CollectionView> {
     for (final c in app.all) {
       by.putIfAbsent(c.fish, () => []).add(c);
     }
-    final got = fishList.where((f) => by.containsKey(f.id)).toList();
+    final got = app.kinds.where((f) => by.containsKey(f.id)).toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       children: [
-        Text(app.t('kindsOf', {'n': got.length, 'm': fishList.length}), style: type(18, weight: 700)),
+        Text(app.t('kindsOf', {'n': got.length, 'm': app.kinds.length}), style: type(18, weight: 700)),
         const SizedBox(height: 14),
         LayoutBuilder(
           builder: (_, box) => Wrap(
@@ -307,9 +307,11 @@ class CollectionState extends State<CollectionView> {
             ],
           ),
         ),
-        const SizedBox(height: 28),
-        Text(app.t('toGo'), style: type(21, weight: 700)),
-        for (final (water, word) in const [('f', 'fresh'), ('b', 'brack'), ('s', 'sea')]) ..._left(app, water, word, by),
+        if (!app.test) ...[
+          const SizedBox(height: 28),
+          Text(app.t('toGo'), style: type(21, weight: 700)),
+          for (final (water, word) in const [('f', 'fresh'), ('b', 'brack'), ('s', 'sea')]) ..._left(app, water, word, by),
+        ],
       ],
     );
   }

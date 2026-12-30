@@ -411,7 +411,8 @@ class SwimWorld {
   /// Fish spread out as in the design. Each is (catch id, fish id, length in cm).
   factory SwimWorld.of(double w, double h, List<(String, String, int)> list, {Random? random}) => SwimWorld(w, h, [
     for (final (i, (id, fish, cm)) in list.indexed)
-      Swimmer.make(id, fish, cm, w * _px[i % 10], h * _py[i % 10], left: i.isOdd, cruise: 18.0 + (i * 7) % 11, random: random),
+      // after the first ten the same places again, moved along
+      Swimmer.make(id, fish, cm, w * (i < 10 ? _px[i] : .08 + (_px[i % 10] + i ~/ 10 * .17) % .84), h * (i < 10 ? _py[i] : .1 + (_py[i % 10] + i ~/ 10 * .13) % .76), left: i.isOdd, cruise: 18.0 + (i * 7) % 11, random: random),
   ], random: random);
 
   void step(double dt) {

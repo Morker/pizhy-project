@@ -194,7 +194,7 @@ class _MachineState extends State<MachineScreen> with SingleTickerProviderStateM
         ? (app.t('gTurn'), app.t('gTurnP'), Btn(app.t('gTurn'), onTap: _turnAll))
         : p.capsule == Capsule.out
         ? (app.t('gOpenP'), '', Btn(app.t('gOpen'), onTap: _open))
-        : p.hasAllPrizes
+        : app.machineEmpty
         ? (app.t('gAllGot'), app.t('gAllGotP'), null)
         : p.tokens == 0
         ? (app.t('gNo'), done ? app.t('gNoDone') : '', done ? null : Btn(app.t('gNoGo'), onTap: () => careSheet(context, machine: false)))
@@ -357,7 +357,7 @@ class _MachinePainter extends CustomPainter {
 
 /// One prize, big. Gives back 'again', 'list' or null. [fresh]: it just came out of the machine.
 Future<String?> showPrize(BuildContext context, RoomItem i, {bool repeat = false, bool fresh = false}) => openPanel<String>(context, (c) {
-  final app = App.of(c), p = app.progress, own = p.won.contains(i.id), need = Rules.swap[i.level]!, swap = !own && p.repeats >= need, again = fresh && p.tokens > 0 && !p.hasAllPrizes, muted = type(17, color: C.muted, height: 1.4);
+  final app = App.of(c), p = app.progress, own = p.won.contains(i.id), need = Rules.swap[i.level]!, swap = !own && p.repeats >= need, again = fresh && p.tokens > 0 && !app.machineEmpty, muted = type(17, color: C.muted, height: 1.4);
   final place = app.t('gGoes', {'c': roomGroups[i.group]![app.lang]});
   final buttons = [
     if (own && !repeat) Btn(app.t(i.group == 'inside' ? 'gPutTank' : 'gPutRoom'), onTap: () => putPrize(context, c, i)),

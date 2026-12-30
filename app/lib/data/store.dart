@@ -13,9 +13,9 @@ class Store {
 
   static const _catches = 'catches', _photos = 'photos', _settings = 'settings';
 
-  static Future<Store> open(IdbFactory factory) async => Store._(
+  static Future<Store> open(IdbFactory factory, [String name = 'pizhy']) async => Store._(
     await factory.open(
-      'pizhy',
+      name,
       version: 1,
       onUpgradeNeeded: (e) {
         for (final s in [_catches, _photos, _settings]) {

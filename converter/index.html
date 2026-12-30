@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pizhy converter test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#0f1f2e;font:15px/1.45 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif}
+header{padding:14px 20px;background:#fff;border-bottom:1px solid #e4e9ef;display:flex;gap:16px;align-items:center;flex-wrap:wrap}h1{font-size:19px;margin:0 auto 0 0}h2{font-size:15px;margin:0 0 8px}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;padding:20px;align-items:start}@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid #e4e9ef;border-radius:12px;padding:14px;min-width:0}
+button,select,input{font:inherit;height:40px;border-radius:10px;border:1px solid #cbd5df;background:#fff;color:inherit;padding:0 12px}button{font-weight:600;cursor:pointer}button.main{background:#0a6c7a;border-color:#0a6c7a;color:#fff}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #7cc3cc;outline-offset:1px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}label{display:flex;gap:6px;align-items:center}input[type=number]{width:84px}input[type=checkbox]{height:18px;width:18px}select{max-width:240px}
+#c{width:100%;display:block;border-radius:8px;background:#dfe6ec;touch-action:none;cursor:crosshair}p{margin:0 0 10px;color:#4b5b6b}
+.water{background:#2f74a8;border-radius:8px;padding:14px;overflow:auto;margin-bottom:14px}.water img{image-rendering:pixelated;display:block;flex:none}.tank{display:flex;gap:24px;align-items:center}
+#msg{min-height:22px;color:#8a4b00}
+</style></head><body>
+<header><h1>Pizhy converter test</h1><label>Photo <select id="photo"></select></label></header>
+<main><section>
+<h2>1. Outline the fish and place the dots</h2>
+<p id="help"></p>
+<div class="row"><button id="auto">Auto outline (plain background)</button><button id="undo">Undo point</button><button id="clear">Clear outline</button></div>
+<canvas id="c" aria-label="Catch photo. Draw around the fish, then drag the dots."></canvas>
+</section><section>
+<h2>2. Make the pixel fish</h2>
+<div class="row"><label>Length (cm) <input id="cm" type="number" min="5" max="300" value="50"></label>
+<label>Scales <select id="scales"><option value="large">Large</option><option value="small">Small</option><option value="none">None</option></select></label>
+<label><input id="belly" type="checkbox"> Belly is on the wrong side</label><button id="go" class="main" disabled>Make pixel fish</button></div>
+<div id="msg" role="status"></div>
+<div id="res" hidden><h2>Close up</h2><div class="water"><img id="big" alt="Converted pixel fish, enlarged"></div>
+<h2>At tank size, next to the approved siakap</h2><div class="water tank"><img id="small" alt="Converted pixel fish at tank size"><img src="/approved.png" alt="Approved siakap sprite" width="284"></div>
+<h2>What was measured</h2><canvas id="dbg" style="width:100%;border-radius:8px;background:#0f1f2e"></canvas><p style="margin-top:6px">Yellow is body, blue is tail, pink is fins.</p></div>
+</section></main>
+<script src="/convert.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id), C = window.PizhyConvert, c = $('c'), x = c.getContext('2d', { willReadFrequently: true });
+const mod = { exports: {} }, req = Object.assign(() => ({}), { main: null }); new Function('require', 'module', '__dirname', await (await fetch('/fish.js')).text())(req, mod, ''); const art = mod.exports;
+const COL = { nose: '#ff5a5f', tail: '#2f9bff', eye: '#ffd23f', gill: '#3ddc84' }; let img, name, pts = [], mask = null, marks = null, closed = false, drag = null;
+const say = t => $('msg').textContent = t, scale = () => c.width / c.getBoundingClientRect().width;
+function draw() {
+  if (!img) return; x.drawImage(img, 0, 0, c.width, c.height); const k = scale();
+  if (pts.length) { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); if (closed) x.closePath(); x.lineWidth = 2.5 * k; x.strokeStyle = '#fff'; x.stroke(); x.lineWidth = 1.2 * k; x.strokeStyle = '#0a6c7a'; x.stroke(); if (!closed) { x.beginPath(); x.arc(...pts[0], 6 * k, 0, 7); x.fillStyle = '#fff'; x.fill(); x.stroke(); } }
+  if (marks) for (const n in COL) { x.beginPath(); x.arc(...marks[n], 7 * k, 0, 7); x.fillStyle = COL[n]; x.fill(); x.lineWidth = 2 * k; x.strokeStyle = '#fff'; x.stroke(); x.font = `600 ${13 * k}px sans-serif`; x.lineWidth = 3 * k; x.strokeStyle = '#0f1f2e'; x.strokeText(n, marks[n][0] + 10 * k, marks[n][1] - 8 * k); x.fillStyle = '#fff'; x.fillText(n, marks[n][0] + 10 * k, marks[n][1] - 8 * k); }
+  $('go').disabled = !marks; $('undo').disabled = !pts.length || closed;
+  $('help').textContent = closed ? 'Drag the dots: nose tip, middle of the tail end, centre of the eye, and the back edge of the gill cover.' : 'Click or drag around the fish, including every fin. Click the first point to finish.';
+}
+function fromPts() { const o = new OffscreenCanvas(c.width, c.height).getContext('2d'); o.beginPath(); pts.forEach((p, i) => i ? o.lineTo(...p) : o.moveTo(...p)); o.fill(); const d = o.getImageData(0, 0, c.width, c.height).data, m = new Uint8Array(c.width * c.height); for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 127 ? 1 : 0; return m; }
+function finish(m, saved) { mask = m; closed = true; if (saved) marks = saved; else { try { const g = C.guessMarks(m, c.width, c.height); marks = { ...g, gill: [0, 1].map(k => g.nose[k] + (g.tail[k] - g.nose[k]) * 0.28) }; } catch (e) { say(e.message); closed = false; pts = []; mask = null; } } draw(); }
+const pixels = () => { x.drawImage(img, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; draw(); return d; };
+async function load() {
+  name = $('photo').value; say(''); $('res').hidden = true; pts = []; mask = marks = null; closed = false; const i = new Image(); i.src = name ? '/photo/' + encodeURIComponent(name) : '/sample.png';
+  try { await i.decode(); } catch { img = null; x.clearRect(0, 0, c.width, c.height); $('go').disabled = true; return say('This photo cannot be opened here. If it is a HEIC file, save it as JPG first.'); }
+  img = i; const k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+  if (name) { const s = await (await fetch('/marks/' + encodeURIComponent(name))).json(); if (s) { $('cm').value = s.cm; $('scales').value = s.scales; $('belly').checked = s.belly; pts = s.pts.map(p => [p[0] * c.width, p[1] * c.height]); return finish(fromPts(), Object.fromEntries(Object.entries(s.marks).map(([n, p]) => [n, [p[0] * c.width, p[1] * c.height]]))); } }
+  draw();
+}
+const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; }, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) / scale();
+c.onpointerdown = e => { if (!img) return; const p = at(e); c.setPointerCapture(e.pointerId);
+  if (closed) { drag = Object.keys(COL).filter(n => dist(marks[n], p) < 18).sort((a, b) => dist(marks[a], p) - dist(marks[b], p))[0] || null; return; }
+  if (pts.length > 5 && dist(pts[0], p) < 14) return finish(fromPts()); pts.push(p); drag = 'line'; draw(); };
+c.onpointermove = e => { if (!drag) return; const p = at(e); if (drag === 'line') { if (closed || dist(pts.at(-1), p) < 6) return; if (pts.length > 20 && dist(pts[0], p) < 10) { drag = null; return finish(fromPts()); } pts.push(p); } else marks[drag] = p; draw(); };
+c.onpointerup = c.onpointercancel = () => drag = null;
+$('undo').onclick = () => { pts.pop(); draw(); }; $('clear').onclick = () => { pts = []; mask = marks = null; closed = false; draw(); };
+$('auto').onclick = () => { if (!img) return; try { const m = C.plainCutout(pixels(), c.width, c.height, 4); pts = C.contour(m, c.width, c.height, 1)[0].map(p => p.map(v => v * C.GW / 1000)); say(''); finish(m); } catch (e) { say(e.message); } };
+$('photo').onchange = load; addEventListener('resize', draw);
+$('go').onclick = () => { say('Working…'); setTimeout(() => { try {
+  const r = C.convert({ rgba: pixels(), mask, w: c.width, h: c.height, ...marks, cm: +$('cm').value, scales: $('scales').value, bellyUp: $('belly').checked }, art), s = document.createElement('canvas'); s.width = r.img.w; s.height = r.img.h; const q = s.getContext('2d'), d = q.createImageData(s.width, s.height);
+  r.img.px.forEach((row, j) => row.forEach((p, i) => p && d.data.set([...p, 255], (j * s.width + i) * 4))); q.putImageData(d, 0, 0); const u = s.toDataURL(), z = Math.max(1, Math.min(6, Math.floor(($("big").parentElement.parentElement.parentElement.clientWidth - 56) / s.width)));
+  $('big').src = u; $('big').width = s.width * z; $('small').src = u; $('small').width = s.width * 2; $('res').hidden = false; say(r.notes.join(' '));
+  const { g, s: sp } = r.debug, b = $('dbg'), y = b.getContext('2d'); b.width = g.W; b.height = g.H; const o = y.createImageData(g.W, g.H), put = (i, v) => o.data.set([...v, 255], i * 4); for (let i = 0; i < g.W * g.H; i++) if (sp.body[i]) put(i, [240, 196, 80]); else if (sp.tail[i]) put(i, [80, 160, 240]); sp.fins.forEach(f => f.forEach(i => put(i, [240, 120, 160]))); y.putImageData(o, 0, 0);
+  if (name) { const f = p => [p[0] / c.width, p[1] / c.height]; fetch('/marks/' + encodeURIComponent(name), { method: 'POST', body: JSON.stringify({ cm: +$('cm').value, scales: $('scales').value, belly: $('belly').checked, pts: pts.map(f), marks: Object.fromEntries(Object.entries(marks).map(([n, p]) => [n, f(p)])) }) }); s.toBlob(bl => fetch('/sprite/' + encodeURIComponent(name), { method: 'POST', body: bl })); }
+} catch (e) { say(e.message); console.error(e); } }, 30); };
+const list = await (await fetch('/api/photos')).json(); $('photo').append(...list.map(n => new Option(n, n)), new Option('Sample: siakap', '')); await load();
+</script></body></html>

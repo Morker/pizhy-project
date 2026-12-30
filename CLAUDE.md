@@ -2,7 +2,7 @@
 
 Android fishing log + virtual aquarium for Malaysian anglers. Snap a catch, and it becomes a pixel-art fish swimming in your own huge tank. Friends can visit, like, follow and feed your fish. One developer, six-month plan, built in Flutter.
 
-This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **No Flutter code exists yet.**
+This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **No Flutter code exists yet.** A PC test version of the photo-to-fish converter was started on 2026-12-30 (see below).
 
 ## Rules the user has set (always follow)
 
@@ -82,6 +82,8 @@ The other species are listed under "Species catalogue" in the plan and haven't b
 | `pizhy-art/out/` | Current sprites, comparison pages and `swim.html` |
 | `pizhy-art/before/`, `fish-v3-backup.js` | Older versions, kept for reference |
 | `pizhy-art/ref/siakap-ref.png` | The user's reference photo; the standard for a good photo |
+| `converter/` | Photo-to-fish converter test: `convert.js` (the converter), `index.html` + `serve.js` (test page), `test.js` (checks) |
+| `test-photos/` | The user's real catch photos and saved outlines. Private: ignored by Git |
 | `memory/` | The user's rules and decisions |
 
 ## Commands
@@ -91,6 +93,19 @@ Only Node.js is needed; there are no packages to install.
 - Draw all sprites: `node pizhy-art/fish.js`
 - Rebuild the animation (must run inside `pizhy-art`): `cd pizhy-art`, then `node swim-build.js`
 - Preview server: `node pizhy-art/serve.js`, then open http://localhost:5180/out/swim.html
+
+- Converter test page: `node converter/serve.js`, then open http://localhost:5181
+- Converter checks: `node converter/test.js` (comparison page at http://localhost:5181/test)
+
+## Converter test: how it works and known gaps
+
+The photo is only measured (outline, fins, colours, markings); `render()` in `pizhy-art/fish.js` draws the sprite. The outline and the nose, tail, eye and gill dots are placed by hand for now; ML Kit does the cutout only on Android.
+
+- Not yet tried on real messy photos. The month 1 gate is still open.
+- Eye colour, mouth, gill line and side fin use standard shapes, not measurements.
+- Two-colour tails, eye-spots and spiny fin detail are lost. The siakap's anal fin comes out too small.
+- Dim or warm light is not corrected, so the fish keeps the photo's tint.
+- Bent fish are not straightened. Hands covering the fish are not removed.
 
 ## Online versions
 

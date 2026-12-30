@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "pizhy-art", "runtimeExecutable": "node", "runtimeArgs": ["pizhy-art/serve.js"], "port": 5180 }
+    { "name": "pizhy-art", "runtimeExecutable": "node", "runtimeArgs": ["pizhy-art/serve.js"], "port": 5180 },
+    { "name": "converter", "runtimeExecutable": "node", "runtimeArgs": ["converter/serve.js"], "port": 5181 }
   ]
 }

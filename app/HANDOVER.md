@@ -37,13 +37,14 @@ Google sign-in, age check, name, saving online (catches, photos, room, coins), s
 - Signing out needs everything sent first, then empties the phone. Someone else signing in never sees or sends the first person's catches.
 - After changing items, prices, fish or rules: `dart run tool/export_rules.dart`.
 - Left out: links to the privacy policy and terms on the welcome (not written yet; **needed before inviting people**), phone alerts, blocked people.
+- The Docker setup for the user's own server is in `server/deploy`, with memory limits and a daily backup, tested on the PC (`node test/docker.js` in `server/`). Nothing of it is on the server. The server has room, but its memory is tight. Still to choose: where a second copy of the backups goes.
 - Google's real button and sign-in window have never been tried: that needs the user's Google client ID. The tests use a stand-in that signs the same way.
 
 ## Test room
 Seven taps on the title "Settings" open a test room: only the fish with a finished drawing (4 now), every item (Premium too), prize and badge, 99,999 coins and 999 tokens. It has its own database (`pizhy-test-2`, filled by `lib/data/test_room.dart`), always says "Test room", and never touches the own room. The app always starts in the own room. Anyone who knows the taps can open it; nothing there is real. When a new fish is approved, give that database a new name so it is filled again. Take it out, or tie it to the owner's account, in stage 5.
 
 ## Tested
-On a Windows PC only: 56 automatic tests, 27 server checks, and five walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) `tool/try_test_room.js` and `tool/try_account.js` (sign in, save online, no signal, sign out and back, delete; needs PostgreSQL and `npm install` in `server/`). Up to three can run at the same time. Room and tank backgrounds match the design.
+On a Windows PC only: 56 automatic tests, 29 server checks, and five walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) `tool/try_test_room.js` and `tool/try_account.js` (sign in, save online, no signal, sign out and back, delete; needs PostgreSQL and `npm install` in `server/`). Up to three can run at the same time. Room and tank backgrounds match the design.
 
 ## Online
 Since 2026-12-31 the stage 2 build is at **https://pizhy.mightide.online**, on the user's own server with https. All four walkthroughs passed against it, test room included. Offline use of stage 2 was tested on the PC only; stage 1 was also tested online with the network cut.

@@ -14,6 +14,7 @@ One server for sign-in, saving online, photos, coins, tokens, streaks and capsul
 - `npm start` the real one. Copy `.env.example` to `.env` first.
 
 ## Needed to go online
+For our own PostgreSQL everything is ready in `deploy/`; follow `deploy/README.md`. In general:
 1. A Google client ID (Google Cloud console, type Web application) with the app's address as an authorised JavaScript origin. Free, no card.
 2. For our own PostgreSQL: a database and a login only for Pizhy, a folder for photos, and a daily backup of both kept somewhere else.
    For Supabase: a project, its connection string, its certificate file and its secret key.

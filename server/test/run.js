@@ -74,6 +74,7 @@ async function checks(kind, env, stored) {
   await test('deleting a catch removes its photo and stays deleted', async () => {
     const u = await join('buang'), c = fish(5); await u.sync(add(c)); await u.call('PUT', 'photos/' + c.id, jpg(5)); same(stored(u.user.id), 1); let r = await u.sync({ kind: 'delete', catch: c.id }); same(r.catches, [{ id: c.id, deleted: true }]); await a.idle(); same(stored(u.user.id), 0); r = await u.sync(add({ ...c, cm: 60 })); same(r.catches, []); same((await u.call('GET', 'photos/' + c.id)).status, 404);
   });
+  await test('a phone that is ahead of a restored backup gets everything', async () => { const u = await join('sandaran'); await u.sync(add(fish())); same((await u.call('POST', 'sync', { since: 999, actions: [] })).body.catches.length, 1) });
   await test('catches from before the account give no coins', async () => { const u = await join('lama'), r = await u.sync({ ...add(fish()), old: true }); same([r.progress.coins, r.catches.length], [0, 1]) });
   await test('signing out ends that phone only; deleting the account removes everything', async () => {
     const u = await join('padam'), c = fish(6); await u.sync(add(c)); await u.call('PUT', 'photos/' + c.id, jpg(6)); const two = (await call('POST', 'sign-in', { token: g.token(u.sub, 'n'), nonce: 'n' })).body.key; await call('POST', 'sign-out', {}, two); same([(await call('POST', 'sync', {}, two)).status, (await u.call('POST', 'sync', {})).status], [401, 200]);

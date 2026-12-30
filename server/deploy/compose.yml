@@ -1,0 +1,57 @@
+# Pizhy on our own machine: the server and its own PostgreSQL, each with a hard memory limit, so other sites keep their share.
+# Settings come from .env in this folder (make it with new-env.sh). Steps: README.md.
+name: pizhy
+x-log: &log { driver: json-file, options: { max-size: 5m, max-file: "3" } }
+
+services:
+  app:
+    build: ..
+    image: pizhy-server:local
+    restart: unless-stopped
+    init: true
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      BACKEND: postgres
+      DATABASE_URL: postgres://pizhy:${DB_PASSWORD:?run new-env.sh first}@db:5432/pizhy
+      SERVER_SECRET: ${SERVER_SECRET:?run new-env.sh first}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?put the Google client ID in .env}
+      GOOGLE_KEYS_URL: ${GOOGLE_KEYS_URL:-}
+    # only this machine can reach it; nginx passes /api/ on
+    ports: ["127.0.0.1:${APP_PORT:-5190}:5190"]
+    volumes: ["files:/data"]
+    mem_limit: 128m
+    memswap_limit: 192m
+    cpus: 1
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *log
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    command: [postgres, -c, shared_buffers=32MB, -c, max_connections=20, -c, work_mem=2MB, -c, maintenance_work_mem=16MB, -c, effective_cache_size=96MB]
+    environment: { POSTGRES_USER: pizhy, POSTGRES_DB: pizhy, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: [CMD-SHELL, "pg_isready -q -h 127.0.0.1 -U pizhy"], interval: 10s, timeout: 5s, retries: 10, start_period: 30s }
+    mem_limit: 160m
+    memswap_limit: 256m
+    cpus: 1
+    security_opt: ["no-new-privileges:true"]
+    logging: *log
+
+  # docker compose run --rm backup          makes today's backup and keeps the last 7
+  # docker compose run --rm backup restore 2027-01-31
+  backup:
+    image: postgres:16
+    profiles: [tools]
+    depends_on: { db: { condition: service_healthy } }
+    environment: { PGHOST: db, PGUSER: pizhy, PGDATABASE: pizhy, PGPASSWORD: "${DB_PASSWORD}", TZ: Asia/Kuala_Lumpur }
+    entrypoint: [sh, /backup.sh]
+    volumes: ["files:/data", "./backup.sh:/backup.sh:ro"]
+    mem_limit: 96m
+    logging: *log
+
+volumes:
+  db:
+  files:

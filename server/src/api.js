@@ -114,7 +114,7 @@ export function api({ db, google, secret, clientId, now = Date.now, log = consol
           }
         }
         if (l.length) await q('update pizhy.users set progress = $2, look = $3, settings = $4, rev = $5 where id = $1', [u.id, u.progress, u.look, u.settings, u.rev]);
-        const rows = await q(`select id, deleted, has_photo, photo_check, ${CATCH} from pizhy.catches where user_id = $1 and rev > $2`, [u.id, since]);
+        const rows = await q(`select id, deleted, has_photo, photo_check, ${CATCH} from pizhy.catches where user_id = $1 and rev > $2`, [u.id, since > u.rev ? 0 : since]); // a phone ahead of us: a backup was put back, so send everything
         return { results, rev: u.rev, name: u.name, progress: u.progress, look: u.look, settings: u.settings, catches: rows.map(c => (c.deleted ? { id: c.id, deleted: true } : { ...c, caught_at: +c.caught_at, added_at: +c.added_at })) };
       });
       if (l.some(a => a.kind === 'delete')) sweep();

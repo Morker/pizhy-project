@@ -5,6 +5,7 @@ import '../data/app_state.dart';
 import '../data/catch.dart';
 import '../data/device.dart' as device;
 import 'account_box.dart';
+import 'policy_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -86,7 +87,7 @@ class _SettingsState extends State<SettingsScreen> {
                   Text('${app.t('placeN')} ${app.t('soloP')}', style: small),
                 ]),
                 box('dataT', [Text(app.t(app.signedIn ? 'dataOn' : 'dataP'), style: small)]),
-                if (app.signedIn) const LeaveBox(),
+                if (app.signedIn) ...[Btn(app.t('policy'), kind: Kind.soft, onTap: () => PolicyScreen.open(context)), const LeaveBox()],
               ],
             ),
           ),

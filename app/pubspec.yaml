@@ -26,6 +26,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/art/
+    - assets/policy/
   fonts:
     # keeps the browser from fetching a spare font from Google at every start
     - family: Roboto

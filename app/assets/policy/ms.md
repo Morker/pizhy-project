@@ -4,7 +4,7 @@
 
 Kemas kini terakhir: [tarikh]
 
-Pizhy ialah log memancing dengan akuarium maya anda sendiri. Halaman ini menerangkan apa yang kami simpan tentang anda, sebabnya, dan apa yang anda boleh lakukan. Ini juga notis kami kepada anda di bawah Akta Perlindungan Data Peribadi 2010. Halaman ini juga ada dalam [bahasa Inggeris](privacy-policy-en.md).
+Pizhy ialah log memancing dengan akuarium maya anda sendiri. Halaman ini menerangkan apa yang kami simpan tentang anda, sebabnya, dan apa yang anda boleh lakukan. Ini juga notis kami kepada anda di bawah Akta Perlindungan Data Peribadi 2010. Halaman ini juga ada dalam [bahasa Inggeris](en.md).
 
 **Ringkasnya**
 
@@ -32,7 +32,7 @@ Pizhy dikendalikan oleh [nama penuh atau nama perniagaan anda], [alamat], Malays
 
 **Tempat anda.** Pizhy tidak membaca lokasi telefon anda. Kami hanya ada tempat yang anda taip sendiri. Pilihan anda tentang siapa yang boleh melihat tempat tangkapan disimpan untuk masa apabila kawan boleh melawat.
 
-**Tarikh lahir anda.** Kami bertanya sekali sahaja, untuk memastikan anda berumur 18 tahun ke atas. Kami tidak menyimpannya. Jika anda bawah 18 tahun, tiada akaun dibuat, dan hanya telefon anda yang mengingatinya.
+**Tarikh lahir anda.** Kami bertanya sekali sahaja, untuk memastikan anda berumur 18 tahun ke atas. Kami tidak menyimpannya. Jika anda bawah 18 tahun, tiada akaun dibuat, dan hanya telefon anda yang mengingatinya, selama 30 hari.
 
 **Akaun Google anda.** Semasa anda log masuk, Google menghantar mesej yang mungkin mengandungi nama, alamat e-mel dan gambar anda. Kami menggunakannya untuk memastikan log masuk itu benar, menyimpan nombor itu sahaja, dan membuang yang lain.
 

@@ -13,6 +13,8 @@ bool get isApple => false;
 Future<void> install() async {}
 String get deviceLanguage => 'en';
 
+void openPage(String url) => openedPage = url;
+String? openedPage;
 void whenOnline(void Function() f) {}
 
 enum Shared { done, cancelled, noMenu }

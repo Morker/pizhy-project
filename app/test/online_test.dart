@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,12 +19,13 @@ import 'package:pizhy/main.dart';
 /// A stand-in for the server: it keeps catches and does not count coins. The real one is tested in server/test.
 class Fake {
   final done = <String, Map<String, Object?>>{}, catches = <String, Map<String, dynamic>>{}, photos = <String, Uint8List>{};
-  var up = true, loseAnswer = false, coins = 0, tokens = 5, capsule = 'none', signedOut = false, user = 'u1';
+  var up = true, loseAnswer = false, coins = 0, tokens = 5, capsule = 'none', signedOut = false, young = false, user = 'u1';
   Future<void> Function()? during;
   late final client = MockClient((q) async {
     if (!up) throw http.ClientException('offline');
     final what = q.url.path.replaceFirst('/api/', ''), b = q.method == 'POST' ? jsonDecode(q.body) as Map<String, dynamic> : const <String, dynamic>{};
     http.Response say(Object v, [int code = 200]) => http.Response(jsonEncode(v), code, headers: {'content-type': 'application/json'});
+    if (what == 'sign-up' && young) return say({'error': 'too_young'}, 403);
     if (what == 'config') return say({'google': 'client'});
     if (what == 'sign-in') return b['token'] == 'new' ? say({'ticket': 't'}) : say({'key': 'k', 'user': {'id': user, 'name': 'ali'}});
     if (signedOut) return say({'error': 'signed_out'}, 401);
@@ -207,6 +209,30 @@ void main() {
     await t.pumpWidget(PizhyApp(state: a));
     await settle();
     expect(find.text('Tangkapan anda, dalam akuarium sendiri'), findsOneWidget);
+    // the policy: opens in the app's language, changes language, opens other sites, goes back
+    await t.tap(find.bySemanticsLabel(RegExp('^Dengan log masuk, anda bersetuju')));
+    await settle();
+    expect((find.text('Dasar privasi Pizhy').evaluate().length, find.textContaining('**').evaluate().length, find.textContaining('](').evaluate().length), (1, 0, 0));
+    for (var i = 0; i < 20; i++) {
+      await t.drag(find.byType(SingleChildScrollView).last, const Offset(0, -900));
+      await settle(1);
+    }
+    expect(find.textContaining('terpakai').hitTestable(), findsOneWidget);
+    await tap('English');
+    expect(find.text('Pizhy privacy policy').hitTestable(), findsOneWidget);
+    for (final (words, then) in [('Google\'s own privacy policy', 'https://policies.google.com/privacy'), ('Bahasa Melayu', null)]) {
+      for (final r in find.descendant(of: find.byType(SingleChildScrollView), matching: find.byType(RichText)).evaluate()) {
+        (r.widget as RichText).text.visitChildren((s) {
+          if (s is TextSpan && s.text == words) (s.recognizer as TapGestureRecognizer?)?.onTap!();
+          return true;
+        });
+      }
+      await settle();
+      if (then != null) expect(device.openedPage, then);
+    }
+    expect(find.text('Dasar privasi Pizhy'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Kembali'));
+    await settle();
     await tap('Google');
     expect(find.text('Tarikh lahir'), findsOneWidget);
     await t.tap(find.text('Hari').last);
@@ -245,6 +271,35 @@ void main() {
     await t.pump(const Duration(seconds: 8));
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));
+  });
+
+  test('a phone that turned someone away asks again after 30 days', () async {
+    var day = DateTime(2027, 1, 1, 12);
+    final a = await open();
+    a.now = () => day;
+    server.young = true;
+    await expectLater(a.checkAge('t', '2010-01-01'), throwsA(isA<Refused>()));
+    expect(a.tooYoung, true);
+    await shut(a);
+    final b = await open();
+    b.now = () => day;
+    day = DateTime(2027, 1, 31, 11);
+    expect(b.tooYoung, true);
+    day = DateTime(2027, 1, 31, 13);
+    expect(b.tooYoung, false);
+  });
+
+  test('both policies have the same parts, and say the same age and days as the code', () {
+    final [en, ms] = [for (final f in ['en', 'ms']) File('assets/policy/$f.md').readAsStringSync()];
+    List<String> parts(String s) => [for (final l in LineSplitter.split(s)) RegExp(r'^(#+|-|\||\*\*)').stringMatch(l) ?? (l.isEmpty ? '' : 'text')];
+    expect(parts(en), parts(ms));
+    List<String> numbers(String s) => [for (final m in RegExp(r'\d+').allMatches(s)) m[0]!]..sort();
+    expect(numbers(en), numbers(ms));
+    final api = File('../server/src/api.js').readAsStringSync(), age = RegExp(r'MIN_AGE = (\d+)').firstMatch(api)![1];
+    expect(en, contains('ages $age and up'));
+    for (final m in RegExp(r"interval '(\d+) days'").allMatches(api)) {
+      expect(en, contains('${m[1]} days'));
+    }
   });
 
   test('the server has the same items, prices, fish and rules as the app', () {

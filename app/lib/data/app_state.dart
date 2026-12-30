@@ -37,7 +37,7 @@ class AppState extends ChangeNotifier {
   String? googleClient;
   Session? _session;
   String _user = '';
-  bool _young = false;
+  DateTime? _young;
   int _rev = 0, _wait = 15;
   List<Map<String, Object?>> _queue = [];
   Set<String> _photosUp = {};

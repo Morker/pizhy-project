@@ -58,6 +58,9 @@ Widget googleButton({Key? key, required String client, required String nonce, re
   ),
 );
 
+/// Opens another website beside Pizhy.
+void openPage(String url) => web.window.open(url, '_blank', 'noopener');
+
 /// Calls [f] when the phone has a connection again.
 void whenOnline(void Function() f) => web.window.addEventListener('online', ((web.Event _) => f()).toJS);
 

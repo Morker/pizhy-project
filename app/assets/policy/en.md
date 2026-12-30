@@ -4,7 +4,7 @@
 
 Last updated: [date]
 
-Pizhy is a fishing log with your own virtual aquarium. This page says what we keep about you, why, and what you can do about it. It is also our notice to you under Malaysia's Personal Data Protection Act 2010. It is in [Bahasa Melayu](privacy-policy-ms.md) too.
+Pizhy is a fishing log with your own virtual aquarium. This page says what we keep about you, why, and what you can do about it. It is also our notice to you under Malaysia's Personal Data Protection Act 2010. It is in [Bahasa Melayu](ms.md) too.
 
 **In short**
 
@@ -32,7 +32,7 @@ Pizhy is run by [your full name or business name], [address], Malaysia. For anyt
 
 **Your place.** Pizhy does not read your phone's location. We only have the place you type yourself. Your "Who sees your catch places" choice is saved for when friends can visit.
 
-**Your date of birth.** We ask for it once, to check that you are 18 or older. We do not save it. If you are under 18, no account is made, and only your phone remembers that.
+**Your date of birth.** We ask for it once, to check that you are 18 or older. We do not save it. If you are under 18, no account is made, and only your phone remembers that, for 30 days.
 
 **Your Google account.** When you sign in, Google sends us a message that can include your name, email address and picture. We use it to check that the sign-in is real, keep only the number, and drop the rest.
 

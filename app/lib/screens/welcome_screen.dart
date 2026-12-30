@@ -11,6 +11,7 @@ import '../data/cloud.dart';
 import '../data/device.dart' as device;
 import '../data/store.dart';
 import 'edit_screen.dart' show Foot;
+import 'policy_screen.dart';
 
 /// A finished room, so people see what theirs could become.
 const _shown = RoomLook(wall: 'kelong', floor: 'deck', stand: 'perahu', tank: 'arch', light: 'aurora', lamp: 'pelita', corner: 'rods', inside: ['weed', 'house', 'sampan']);
@@ -147,6 +148,16 @@ class _WelcomeState extends State<WelcomeScreen> {
                   Text(app.t('tagline'), textAlign: TextAlign.center, style: type(19, weight: 550, color: C.ink)),
                   const SizedBox(height: 18),
                   if (_wrong.isNotEmpty) ...[Semantics(liveRegion: true, child: Text(app.t(_wrong), textAlign: TextAlign.center, style: type(17, weight: 600, color: C.red))), const SizedBox(height: 12)],
+                  // above the button, so it is read before signing in
+                  Press(
+                    label: app.t('agreeP') + app.t('agreeL'),
+                    onTap: () => PolicyScreen.open(context),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Text.rich(TextSpan(text: app.t('agreeP'), children: [TextSpan(text: app.t('agreeL'), style: type(16, weight: 700, color: C.deep, height: 1.35))]), textAlign: TextAlign.center, style: type(16, color: C.ink, height: 1.35)),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
                   SizedBox(
                     height: 48,
                     child: _busy

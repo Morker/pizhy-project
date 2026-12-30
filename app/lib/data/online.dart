@@ -9,7 +9,9 @@ typedef Session = ({String key, String user, String name});
 extension Online on AppState {
   bool get signedIn => _session != null;
   String get userName => _session?.name ?? '';
-  bool get tooYoung => _young;
+
+  /// Someone here was too young less than 30 days ago. After that this phone may ask again.
+  bool get tooYoung => _young != null && now().difference(_young!).inDays < 30;
 
   /// A server exists and nobody is signed in here.
   bool get needSignIn => cloud != null && !signedIn && googleClient != null;
@@ -43,7 +45,8 @@ extension Online on AppState {
       _session = (key: j['key'] as String, user: j['user'] as String, name: j['name'] as String);
     }
     _user = s['user'] ?? '';
-    _young = s['young'] == '1';
+    final young = int.tryParse(s['young'] ?? '');
+    _young = young == null ? null : DateTime.fromMillisecondsSinceEpoch(young);
     googleClient = (s['google'] ?? '').isEmpty ? null : s['google'];
     _rev = int.tryParse(s['rev'] ?? '') ?? 0;
     _queue = [...(jsonDecode(s['queue'] ?? '[]') as List).cast<Map<String, dynamic>>()];
@@ -79,8 +82,8 @@ extension Online on AppState {
       await cloud!.post('sign-up', {'ticket': ticket, 'birth': birth});
     } on Refused catch (e) {
       if (e.code == 'too_young') {
-        _young = true;
-        await store.setSetting('young', '1');
+        _young = now();
+        await store.setSetting('young', '${_young!.millisecondsSinceEpoch}');
       }
       rethrow;
     }

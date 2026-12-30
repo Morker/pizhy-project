@@ -571,5 +571,8 @@ const words = <String, List<String>>{
   'c.online': ['Your photo is saved in your account', 'Foto anda disimpan dalam akaun anda'],
   'premSoon': ['Premium is not ready yet. You can try these items, but not keep them.', 'Premium belum tersedia. Anda boleh mencuba barang ini, tetapi belum boleh menyimpannya.'],
   'coinHere': ['Coins, items and tokens are saved in this browser only until you can sign in.', 'Syiling, barang dan token disimpan dalam pelayar ini sahaja sehingga anda boleh log masuk.'],
+  'policy': ['Privacy policy', 'Dasar privasi'],
+  'agreeP': ['By signing in, you agree to our ', 'Dengan log masuk, anda bersetuju dengan '],
+  'agreeL': ['privacy policy', 'dasar privasi kami'],
   'dayMax': ['up to {n} a day', 'sehingga {n} sehari'],
 };

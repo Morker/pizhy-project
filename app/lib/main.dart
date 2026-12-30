@@ -12,6 +12,7 @@ import 'data/cloud.dart';
 import 'data/device.dart' as device;
 import 'data/store.dart';
 import 'data/test_room.dart';
+import 'screens/policy_screen.dart';
 import 'screens/room_screen.dart';
 import 'screens/welcome_screen.dart';
 
@@ -33,6 +34,9 @@ class PizhyApp extends StatefulWidget {
 class _PizhyState extends State<PizhyApp> with WidgetsBindingObserver {
   AppState? _state;
   bool _bad = false, _switching = false;
+
+  /// The address with ?privacy at the end opens the policy, for people without the app and for Google.
+  bool _policy = Uri.base.queryParameters.containsKey('privacy');
   AppState? _own, _test;
 
   @override
@@ -97,7 +101,7 @@ class _PizhyState extends State<PizhyApp> with WidgetsBindingObserver {
     final s = _state, l = device.deviceLanguage == 'ms' ? 1 : 0;
     MaterialApp app() => MaterialApp(
       // the other room, and signing in or out, start at their own first screen
-      key: ValueKey((s?.test ?? false, s?.needSignIn ?? false)),
+      key: ValueKey((s?.test ?? false, s?.needSignIn ?? false, _policy)),
       title: 'Pizhy',
       debugShowCheckedModeBanner: false,
       locale: const [Locale('en', 'GB'), Locale('ms')][s?.lang ?? l],
@@ -107,7 +111,9 @@ class _PizhyState extends State<PizhyApp> with WidgetsBindingObserver {
       // lists can also be dragged with a mouse
       scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: PointerDeviceKind.values.toSet()),
       builder: (c, child) => Frame(state: s, child: child!),
-      home: s != null
+      home: s != null && _policy
+          ? PolicyScreen(onBack: () => setState(() => _policy = false))
+          : s != null
           ? (s.needSignIn ? const WelcomeScreen() : const HomeScreen())
           : Scaffold(
               backgroundColor: C.bar,

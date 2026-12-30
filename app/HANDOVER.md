@@ -36,8 +36,9 @@ Google sign-in, age check, name, saving online (catches, photos, room, coins), s
 - First sign-in on a phone with catches: catches and photos go along; coins, items, tokens and streak start fresh (they could be faked). Not confirmed by the user: they were asked, and closed the question. The same for "sign in first", which follows the design.
 - Signing out needs everything sent first, then empties the phone. Someone else signing in never sees or sends the first person's catches.
 - After changing items, prices, fish or rules: `dart run tool/export_rules.dart`.
-- Privacy policy: drafts in `docs/privacy-policy-en.md` and `-ms.md`, written 2026-12-31 from what the code really stores; not checked by the user or a lawyer. Update both whenever what is stored changes. Open: the [blanks]; lowering the age from 18 later needs a parent's or guardian's consent step (`MIN_AGE` in `server/src/api.js`, plus the words and the policy); the welcome has no consent line; a deleted catch keeps its fish, length, dates and bait on the server until the account is deleted.
-- Left out: links to the privacy policy and terms on the welcome (not written yet; **needed before inviting people**), phone alerts, blocked people.
+- Privacy policy: drafts in `assets/policy/en.md` and `ms.md`, the only copy, shown by `lib/screens/policy_screen.dart`: linked above the Google button, in Settings when signed in, and at the address with `?privacy` (for Google's and Google Play's forms). A test compares its age and days with the server's code. Written 2026-12-31 from what the code really stores; not checked by the user or a lawyer. Update both whenever what is stored changes. Open: the [blanks]; lowering the age from 18 later needs a parent's or guardian's consent step (`MIN_AGE` in `server/src/api.js`, plus the words and the policy); which version someone agreed to is not recorded, only when the account was made; a deleted catch keeps its fish, length, dates and bait on the server until the account is deleted.
+- A phone that turned someone away for their age asks again after 30 days.
+- Left out: terms of use (not written), phone alerts, blocked people.
 - The Docker setup for the user's own server is in `server/deploy`, with memory limits and a daily backup, tested on the PC (`node test/docker.js` in `server/`). Nothing of it is on the server. The server has room, but its memory is tight. Still to choose: where a second copy of the backups goes.
 - Google's real button and sign-in window have never been tried: that needs the user's Google client ID. The tests use a stand-in that signs the same way.
 
@@ -45,7 +46,7 @@ Google sign-in, age check, name, saving online (catches, photos, room, coins), s
 Seven taps on the title "Settings" open a test room: only the fish with a finished drawing (4 now), every item (Premium too), prize and badge, 99,999 coins and 999 tokens. It has its own database (`pizhy-test-2`, filled by `lib/data/test_room.dart`), always says "Test room", and never touches the own room. The app always starts in the own room. Anyone who knows the taps can open it; nothing there is real. When a new fish is approved, give that database a new name so it is filled again. Take it out, or tie it to the owner's account, in stage 5.
 
 ## Tested
-On a Windows PC only: 56 automatic tests, 29 server checks, and five walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) `tool/try_test_room.js` and `tool/try_account.js` (sign in, save online, no signal, sign out and back, delete; needs PostgreSQL and `npm install` in `server/`). Up to three can run at the same time. Room and tank backgrounds match the design.
+On a Windows PC only: 58 automatic tests, 29 server checks, and five walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) `tool/try_test_room.js` and `tool/try_account.js` (sign in, save online, no signal, sign out and back, delete; needs PostgreSQL and `npm install` in `server/`). Up to three can run at the same time. Room and tank backgrounds match the design.
 
 ## Online
 Since 2026-12-31 the stage 2 build is at **https://pizhy.mightide.online**, on the user's own server with https. All four walkthroughs passed against it, test room included. Offline use of stage 2 was tested on the PC only; stage 1 was also tested online with the network cut.
@@ -85,7 +86,7 @@ Preview: `node design/serve.js`, then http://localhost:5182/room.html. The previ
 | Capsule machine | `capsule.js`, `capsule-art.js` | Yes |
 | Coins, care, badges, medals | `room.js`, `capsule.js`, `badge-art.js` | Yes |
 | Sideways view, sharing | `room.js` | Yes; no name in the picture yet |
-| Welcome and sign-in | `room.js` | Yes, without the policy links |
+| Welcome and sign-in | `room.js` | Yes, without the terms |
 | Explore, visits, notifications | `room.js` | No, stage 5 |
 
 ## Settled rules for the next stages

@@ -2,7 +2,7 @@
 
 Android fishing log + virtual aquarium for Malaysian anglers. Snap a catch and pick its name; a scan checks it, and that species' pixel-art fish joins your own huge tank. Friends can visit, like, follow and feed your fish. One developer, six-month plan, built in Flutter.
 
-This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **The real app is in `app/` (Flutter). Stages 1 and 2 run as a web app; stage 3 (accounts and saving online) is built and tested on the PC but not online; see `app/HANDOVER.md`.**
+This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **The real app is in `app/` (Flutter). Stages 1 and 2 run as a web app; stage 3 (accounts and saving online) is online since 2026-12-31; see `app/HANDOVER.md`.**
 
 ## Rules the user has set (always follow)
 

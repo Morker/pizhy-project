@@ -6,7 +6,7 @@ Do these on the server, in a folder of its own holding this `server/` folder. As
 
 1. `sh deploy/new-env.sh THE_GOOGLE_CLIENT_ID` makes `deploy/.env` with random secrets. Keep a copy of that file somewhere safe: without it the database cannot be opened.
 2. `docker compose -f deploy/compose.yml up -d --build`, then `curl http://127.0.0.1:5190/api/config` must show the client ID.
-3. Put `deploy/nginx-api.conf` inside Pizhy's own https server block, then `sudo nginx -t` and `sudo systemctl reload nginx`. This file has not been tried with nginx yet.
+3. Put `deploy/nginx-api.conf` inside Pizhy's own https server block, then `sudo nginx -t` and `sudo systemctl reload nginx`. It must come before `location /` there. In use since 2026-12-31.
 4. A daily backup at 4:15 in the morning, in that user's crontab (check the server's time zone):
    `15 4 * * * cd /THE/FOLDER && docker compose -f deploy/compose.yml run --rm backup >> backup.log 2>&1`
    It keeps 7 days inside the `pizhy_files` volume. That is on the same machine, so step 5 matters.

@@ -105,7 +105,9 @@
   // ---------- step 1: straighten, face right, shrink to the working grid ----------
   function align({ rgba, mask, w, h, nose, tail, eye, bellyUp }) {
     const len = Math.hypot(nose[0] - tail[0], nose[1] - tail[1]); if (len < 20) throw new Error('Nose and tail are too close together.');
-    const ux = (nose[0] - tail[0]) / len, uy = (nose[1] - tail[1]) / len; let vx = -uy, vy = ux; if (vy < 0) { vx = -vx; vy = -vy; } if (bellyUp) { vx = -vx; vy = -vy; }
+    const ux = (nose[0] - tail[0]) / len, uy = (nose[1] - tail[1]) / len; let vx = -uy, vy = ux; 
+    // the eye always sits nearer the back than the belly, so it tells which side is up, even for a hanging fish
+    { let q = 0, c = 0; const E = (eye[0] - tail[0]) * ux + (eye[1] - tail[1]) * uy; for (let i = 0; i < w * h; i++) if (mask[i]) { const x = i % w - tail[0], y = Math.floor(i / w) - tail[1]; if (Math.abs(x * ux + y * uy - E) < len * 0.03) { q += x * vx + y * vy; c++; } } if (c && (eye[0] - tail[0]) * vx + (eye[1] - tail[1]) * vy > q / c) { vx = -vx; vy = -vy; } } if (bellyUp) { vx = -vx; vy = -vy; }
     let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
     for (let i = 0; i < w * h; i++) if (mask[i]) { const x = i % w - tail[0], y = Math.floor(i / w) - tail[1], u = x * ux + y * uy, v = x * vx + y * vy; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
     const k = (u1 - u0) / GW, W = GW + 2 * PAD, H = Math.ceil((v1 - v0) / k) + 2 * PAD, m = new Uint8Array(W * H), col = new Float32Array(W * H * 3), n = clamp(Math.ceil(k), 1, 5);
@@ -137,33 +139,35 @@
   }
 
   // ---------- step 3: measure colours ----------
-  function hslStops(labs, nStops, houseL, keep) {
+  // cap: strongest saturation allowed; it fades in pale tones the way the approved sprites do (46% at mid tone, 20% near white)
+  function hslStops(labs, nStops, houseL, keep, cap) {
     labs.sort((a, b) => a[0] - b[0]); const st = [];
     for (let i = 0; i < nStops; i++) { const q = 0.03 + 0.94 * i / (nStops - 1), c = Math.floor(q * labs.length), r = Math.max(2, Math.floor(labs.length * 0.05)), z = labs.slice(Math.max(0, c - r), c + r + 1); st.push([0, 1, 2].map(k => mean(z.map(v => v[k])))); }
     const hs = st.map(c => toHsl(unlab(...c))); let sx = 0, sy = 0; for (const [h, s] of hs) { sx += s * Math.cos(h * Math.PI / 180); sy += s * Math.sin(h * Math.PI / 180); }
     const h0 = Math.atan2(sy, sx) * 180 / Math.PI; let last = 0;
-    return hs.map(([h, s, l], i) => { let d = ((h - h0 + 540) % 360) - 180; d = s < 7 ? 0 : clamp(d, -40, 40); last = Math.max(last + 1.5, keep * l + (1 - keep) * houseL[i]); return [h0 + d, clamp(s * 1.12, 0, 90), Math.min(last, 96)]; });
+    return hs.map(([h, s, l], i) => { let d = ((h - h0 + 540) % 360) - 180; d = s < 7 ? 0 : clamp(d, -40, 40); last = Math.max(last + 1.5, keep * l + (1 - keep) * houseL[i]); return [h0 + d, Math.min(clamp(s * 1.12, 0, cap), cap - Math.max(0, last - 61) * (cap - 20) / 25 > 8 ? cap - Math.max(0, last - 61) * (cap - 20) / 25 : 8), Math.min(last, 96)]; });
   }
 
   function convert(input, art) {
     const cm = clamp(+input.cm || 40, 1, 400), W = Math.round(clamp(cm * 2, 32, 600)), g = align(input), GWd = g.W, notes = [];
     const gillX = input.gill ? g.fwd(input.gill)[0] : PAD + GW * 0.72, s = split(g, gillX), n = g.W * g.H, inB = (x, y) => s.body[y * GWd + x] && g.m[y * GWd + x];
     const [ex, ey] = g.eye, V = ([x, y]) => [x * VB, y * VB];
-    if (g.pxLen < 250) notes.push('The fish is small in this photo (' + Math.round(g.pxLen) + ' px long), so little detail can be measured.');
+    let poor = false; { let e = 0; const { w, h, mask } = input; for (let x = 0; x < w; x++) e += mask[x] + mask[(h - 1) * w + x]; for (let y = 0; y < h; y++) e += mask[y * w] + mask[y * w + w - 1]; if (e > g.pxLen * 0.04) { poor = true; notes.push('Part of the fish is cut off by the edge of the photo.'); } }
+    if (g.pxLen < 250) poor = true, notes.push('The fish is small in this photo (' + Math.round(g.pxLen) + ' px long), so little detail can be measured.');
     if (!s.body[Math.round(ey) * GWd + Math.round(ex)]) notes.push('The eye marker is outside the body.');
     if (s.ped === s.x0) notes.push('No tail base found; the tail is drawn as part of the body.');
 
-    const Tof = (x, y) => clamp((y + 0.5 - s.bt[x]) / Math.max(1, s.bb[x] - s.bt[x]), 0, 1), px = [], bins = Array.from({ length: 16 }, () => []); let blown = 0;
-    for (let y = 0; y < g.H; y++) for (let x = s.ped; x <= s.x1; x++) if (inB(x, y) && Math.hypot(x - ex, y - ey) > 16) { const t = Tof(x, y); if (t < 0.03 || t > 0.97) continue; const o = (y * GWd + x) * 3, c = [g.col[o], g.col[o + 1], g.col[o + 2]]; px.push(c); bins[Math.min(15, Math.floor(t * 16))].push(c[0]); if (c[0] > 97) blown++; }
-    if (blown / px.length > 0.25) notes.push('A large part of the fish is overexposed.');
-    const bodyRamp = hslStops(px, 10, [11, 18, 26, 34, 43, 52, 61, 70, 80, 89], 0.45), BR = art.ramp(bodyRamp, 10), bL = BR.map(c => lab(...c));
+    const Tof = (x, y) => clamp((y + 0.5 - s.bt[x]) / Math.max(1, s.bb[x] - s.bt[x]), 0, 1), px = [], bins = Array.from({ length: 16 }, () => []); let blown = 0, total = 0;
+    for (let y = 0; y < g.H; y++) for (let x = s.ped; x <= s.x1; x++) if (inB(x, y) && Math.hypot(x - ex, y - ey) > 16) { const t = Tof(x, y); if (t < 0.06 || t > 0.94) continue; const o = (y * GWd + x) * 3, c = [g.col[o], g.col[o + 1], g.col[o + 2]]; if (c[0] <= 97) px.push(c); total++; bins[Math.min(15, Math.floor(t * 16))].push(c[0]); if (c[0] > 97) blown++; }
+    const burnt = blown / total > 0.15; if (burnt) notes.push('Strong sun has bleached part of the fish, so only its main colours are used.');
+    const bodyRamp = hslStops(px, 10, [11, 18, 26, 34, 43, 52, 61, 70, 80, 89], 0.45, 48), BR = art.ramp(bodyRamp, 10), bL = BR.map(c => lab(...c));
     const levelOf = L => { let i = 0; while (i < 8 && bL[i + 1][0] < L) i++; return clamp((i + (L - bL[i][0]) / (bL[i + 1][0] - bL[i][0])) / 9, 0, 1); };
     const rowL = smooth(bins.map(b => b.length ? b.sort((p, q) => p - q)[b.length >> 1] : 50), 1), lvT = rowL.map(levelOf);
     // mostly the photo's own dark-to-light pattern, with some natural countershading for flash or sun glare
     const tMap = t => { const p = clamp(t * 16 - 0.5, 0, 15), i = Math.min(14, Math.floor(p)), m = lvT[i] + (lvT[i + 1] - lvT[i]) * (p - i); return clamp((0.55 * m + 0.45 * t - 0.08) * 1.2, 0, 1); };
 
     const finOf = (cells, anchor) => { const l = [], d = []; for (const c of cells) if (g.m[c]) { l.push([g.col[c * 3], g.col[c * 3 + 1], g.col[c * 3 + 2]]); d.push(Math.hypot(c % GWd - anchor[0], Math.floor(c / GWd) - anchor[1])); }
-      if (l.length < 20) return null; const mL = mean(l.map(c => c[0])), mD = mean(d), cov = l.reduce((a, c, i) => a + (c[0] - mL) * (d[i] - mD), 0), r = hslStops(l, 6, [16, 24, 33, 42, 51, 60], 0.75); return cov < 0 ? r.reverse() : r; };
+      if (l.length < 20) return null; const mL = mean(l.map(c => c[0])), mD = mean(d), cov = l.reduce((a, c, i) => a + (c[0] - mL) * (d[i] - mD), 0), r = hslStops(l, 6, [16, 24, 33, 42, 51, 60], 0.75, 70); return cov < 0 ? r.reverse() : r; };
     const cells = m => { const o = []; for (let i = 0; i < n; i++) if (m[i]) o.push(i); return o; }, near = morph(s.body, GWd, g.H, 2, true);
     const anchor = c => { const b = c.filter(i => near[i]), z = b.length ? b : c; return [mean(z.map(i => i % GWd)), mean(z.map(i => Math.floor(i / GWd)))]; };
     const parts = [cells(s.tail), ...s.fins], finRamps = {}, polys = []; let finRamp = null;
@@ -183,16 +187,16 @@
       scales: input.scales === 'none' ? null : input.scales === 'small' ? { sp: 3, x0: 0.05, x1: 0.72 } : { sp: 3, x0: 0.05, x1: 0.72, net2: true, period: 8 },
       P: { tail: polys[0], fins: polys.slice(1), body: contour(s.body, GWd, g.H, 5), pect, head: [], gill: arc(gillX, 0.14, 0.9, hl * 0.16), preop: arc(gillX + hl * 0.3, 0.3, 0.86, hl * 0.12), mouth, lat: [], marks: [] } };
     const img = art.render(f, W);
-    paintMarkings(img, { g, s, W, Tof, rowL, BR, bL, ex, ey, inB });
-    return { img, notes, debug: { g, s }, parts: { fins: s.fins.length, tail: s.ped !== s.x0 } };
+    paintMarkings(img, { g, s, W, Tof, rowL, BR, bL, ex, ey, inB, gillX, burnt });
+    return { img, poor, notes, debug: { g, s }, parts: { fins: s.fins.length, tail: s.ped !== s.x0 } };
   }
 
   // ---------- step 5: bars, blotches and colour patches, measured then snapped to palette levels ----------
-  function paintMarkings(img, { g, s, W, Tof, rowL, BR, bL, ex, ey, inB }) {
+  function paintMarkings(img, { g, s, W, Tof, rowL, BR, bL, ex, ey, inB, gillX, burnt }) {
     const H = img.h - 2, c = GW / W, N = W * H, dL = new Float32Array(N), da = new Float32Array(N), db = new Float32Array(N), ok = new Uint8Array(N);
     const refAB = L => { let i = 0; while (i < 9 && bL[i][0] < L) i++; return bL[i]; };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let k = 0, l = 0, a = 0, b = 0; const gx = PAD + x * c, gy = y * c;
-      for (let Y = Math.floor(gy); Y < Math.max(gy + c, Math.floor(gy) + 1) && Y < g.H; Y++) for (let X = Math.floor(gx); X < Math.max(gx + c, Math.floor(gx) + 1) && X < g.W; X++) if (inB(X, Y) && Math.hypot(X - ex, Y - ey) > 20) { const t = Tof(X, Y); if (t < 0.05 || t > 0.95) continue; const o = (Y * g.W + X) * 3, r = refAB(g.col[o]); k++; l += g.col[o] - rowL[Math.min(15, Math.floor(t * 16))]; a += g.col[o + 1] - r[1]; b += g.col[o + 2] - r[2]; }
+      for (let Y = Math.floor(gy); Y < Math.max(gy + c, Math.floor(gy) + 1) && Y < g.H; Y++) for (let X = Math.floor(gx); X < Math.max(gx + c, Math.floor(gx) + 1) && X < g.W; X++) if (inB(X, Y) && Math.hypot(X - ex, Y - ey) > 20) { const t = Tof(X, Y); if (t < 0.07 || t > 0.93) continue; const o = (Y * g.W + X) * 3, r = refAB(g.col[o]); k++; l += g.col[o] - rowL[Math.min(15, Math.floor(t * 16))]; a += g.col[o + 1] - r[1]; b += g.col[o + 2] - r[2]; }
       if (k) { const i = y * W + x; ok[i] = 1; dL[i] = l / k; da[i] = a / k; db[i] = b / k; } }
     const blur = (src, r) => { const go = (A, B, dx, dy) => { const oA = new Float32Array(N), oB = new Float32Array(N); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0, q = 0; for (let k = -r; k <= r; k++) { const X = x + k * dx, Y = y + k * dy; if (X >= 0 && Y >= 0 && X < W && Y < H) { v += A[Y * W + X]; q += B[Y * W + X]; } } oA[y * W + x] = v; oB[y * W + x] = q; } return [oA, oB]; };
       let [a, b] = go(src.map((v, i) => ok[i] ? v : 0), Float32Array.from(ok), 1, 0); [a, b] = go(a, b, 0, 1); return a.map((v, i) => b[i] ? v / b[i] : 0); };
@@ -200,11 +204,13 @@
     let sh = new Int8Array(N); for (let i = 0; i < N; i++) if (ok[i]) { const v = fine[i] - wide[i]; sh[i] = v < -7 ? -Math.min(3, Math.round((-v + 1) / 8)) : v > 13 ? 1 : 0; }
     // up to 3 extra colour patches
     const pts = []; for (let i = 0; i < N; i++) if (ok[i]) pts.push(i); let ctr = [[0, 0]];
-    for (let k = 0; k < 3 && pts.length; k++) { let far = pts[0], fd = -1; for (const i of pts) { const d = Math.min(...ctr.map(q => Math.hypot(A[i] - q[0], B[i] - q[1]))); if (d > fd) { fd = d; far = i; } } if (fd < 9) break; ctr.push([A[far], B[far]]); }
+    for (let k = 0; k < (burnt ? 0 : 3) && pts.length; k++) { let far = pts[0], fd = -1; for (const i of pts) { const d = Math.min(...ctr.map(q => Math.hypot(A[i] - q[0], B[i] - q[1]))); if (d > fd) { fd = d; far = i; } } if (fd < 9) break; ctr.push([A[far], B[far]]); }
     const nearest = i => { let b = 0, bd = 1e9; ctr.forEach((q, k) => { const d = Math.hypot(A[i] - q[0], B[i] - q[1]); if (d < bd) { bd = d; b = k; } }); return b; };
     for (let it = 0; it < 8; it++) { const S = ctr.map(() => [0, 0, 0]); for (const i of pts) { const q = S[nearest(i)]; q[0] += A[i]; q[1] += B[i]; q[2]++; } ctr = ctr.map((q, k) => k && S[k][2] ? [S[k][0] / S[k][2], S[k][1] / S[k][2]] : q); }
     let hue = new Int8Array(N); for (const i of pts) hue[i] = nearest(i);
     const tidy = m => { const o = m.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!ok[i]) continue; const cnt = {}; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) if (ok[i + j * W + k]) { const v = m[i + j * W + k]; cnt[v] = (cnt[v] || 0) + 1; } o[i] = +Object.entries(cnt).sort((p, q) => q[1] - p[1])[0][0]; } return o; };
+    // the side fin is drawn separately, and the head has its own lines: keep measured shading out of their way
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, X = Math.min(s.x1, Math.round(PAD + x * c)), t = X >= s.ped ? Tof(X, y * c) : 0; if (X > gillX - GW * 0.16 && X <= gillX + 8 && t > 0.42) sh[i] = 0; else if (X > gillX || burnt) sh[i] = clamp(sh[i], -1, 1); }
     sh = tidy(tidy(sh)); hue = tidy(tidy(hue));
     const lev = new Map(BR.map((q, i) => [q + '', i]));
     const paint = grid => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = grid[y + 1] && grid[y + 1][x + 1], i = y * W + x; if (!q || !ok[i] || !lev.has(q + '')) continue; const l = clamp(lev.get(q + '') + sh[i], 0, 9), h = ctr[hue[i]], z = bL[l], damp = Math.min(1, z[0] / 30);

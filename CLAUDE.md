@@ -101,7 +101,10 @@ Only Node.js is needed; there are no packages to install.
 
 The photo is only measured (outline, fins, colours, markings); `render()` in `pizhy-art/fish.js` draws the sprite. The outline and the nose, tail, eye and gill dots are placed by hand for now; ML Kit does the cutout only on Android.
 
-- Not yet tried on real messy photos. The month 1 gate is still open.
+- **The user doesn't want to outline photos or place dots.** Claude does it and shows only the results.
+- Tried on 2 real siakap photos (2026-12-30): one on a deck, one held up in strong sun. Both gave a usable fish. More species are needed, so the month 1 gate is still open.
+- Fish that are too small or cut off by the photo's edge are flagged as too poor; the app would use the pre-drawn sprite.
+- In sun-bleached photos only the main colours are used, so markings are weaker.
 - Eye colour, mouth, gill line and side fin use standard shapes, not measurements.
 - Two-colour tails, eye-spots and spiny fin detail are lost. The siakap's anal fin comes out too small.
 - Dim or warm light is not corrected, so the fish keeps the photo's tint.

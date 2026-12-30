@@ -1,5 +1,5 @@
-// Checks the converter against fish we already know. Run: node converter/test.js (all parts at once), or add one part name: siakap, tilted, peacock
-const PARTS = ['siakap', 'tilted', 'peacock'], part = process.argv[2];
+// Checks the converter against fish we already know. Run: node converter/test.js (all parts at once), or add one part name: siakap, tilted, hanging, peacock
+const PARTS = ['siakap', 'tilted', 'hanging', 'peacock'], part = process.argv[2];
 const fs = require('fs'), path = require('path'), art = require('../pizhy-art/fish.js'), C = require('./convert.js'), read = require('../pizhy-art/pngread.js');
 const out = path.join(__dirname, 'out'); fs.mkdirSync(out, { recursive: true });
 if (part && !PARTS.includes(part)) { console.error('Unknown part: ' + part); process.exit(2); }
@@ -19,12 +19,13 @@ check('siakap: automatic body vs hand-measured', bodyMatch(r1, hand, (x, y) => [
 }
 
 // 2. same fish tilted 24 degrees, warm dim light, noise, on a busy deck, with a hand-wobbly outline
-if (part === 'tilted') {
-const th = 24 * Math.PI / 180, S = 700, co = Math.cos(th), si = Math.sin(th), inv = (x, y) => [(x - 350) * co + (y - 350) * si + 272, -(x - 350) * si + (y - 350) * co + 280], fwd = (x, y) => [(x - 272) * co - (y - 280) * si + 350, (x - 272) * si + (y - 280) * co + 350];
+// 'hanging' is the same fish held head up, so its belly faces sideways
+if (part === 'tilted' || part === 'hanging') {
+const th = (part === 'hanging' ? 95 : 24) * Math.PI / 180, S = 700, co = Math.cos(th), si = Math.sin(th), inv = (x, y) => [(x - 350) * co + (y - 350) * si + 272, -(x - 350) * si + (y - 350) * co + 280], fwd = (x, y) => [(x - 272) * co - (y - 280) * si + 350, (x - 272) * si + (y - 280) * co + 350];
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, m2 = new Uint8Array(S * S);
 const deck = rgbaOf(S, S, (x, y) => { const [a, b] = inv(x, y), wob = 2 * Math.sin(x / 13) + 2 * Math.cos(y / 11), at = (p, q) => p >= 0 && q >= 0 && p < w && q < h && mask[Math.round(q) * w + Math.round(p)]; if (at(Math.min(w - 1, a + wob * 0.5), b + wob * 0.5)) m2[y * S + x] = 1; const nz = (rnd() - 0.5) * 26, c = at(a, b) ? im.px(Math.min(w - 1, Math.round(a)), Math.min(h - 1, Math.round(b))) : [120 + 40 * Math.sin(x / 9), 90 + 30 * Math.sin(y / 17), 60]; return [c[0] * 0.8 + nz, c[1] * 0.7 + nz, c[2] * 0.55 + nz].map(v => Math.max(0, Math.min(255, v))); });
-const r2 = C.convert({ rgba: deck, mask: m2, w: S, h: S, nose: fwd(5, 314), tail: fwd(530, 290), eye: fwd(...eye), gill: fwd(...gill), ...opt }, art); art.png(r2.img, path.join(out, 'test-tilted.png'));
-check('tilted, dim, noisy: automatic body vs hand-measured', bodyMatch(r2, hand, inv), 0.9); console.log('     fins found:', r2.parts.fins, r2.notes);
+const r2 = C.convert({ rgba: deck, mask: m2, w: S, h: S, nose: fwd(5, 314), tail: fwd(530, 290), eye: fwd(...eye), gill: fwd(...gill), ...opt }, art); art.png(r2.img, path.join(out, 'test-' + part + '.png'));
+check(part + ', dim, noisy: automatic body vs hand-measured', bodyMatch(r2, hand, inv), 0.9); console.log('     fins found:', r2.parts.fins, r2.notes);
 }
 
 // 3. markings: an enlarged approved peacock bass must keep its three dark bars
@@ -41,6 +42,6 @@ if (part) process.exit(bad ? 1 : 0);
 const { spawn } = require('child_process');
 Promise.all(PARTS.map(n => new Promise(done => { let o = ''; const c = spawn(process.execPath, [__filename, n]); c.stdout.on('data', d => o += d); c.stderr.on('data', d => o += d); c.on('close', code => { console.log('[' + n + ']\n' + o.trimEnd()); done(code); }); }))).then(codes => {
 const D = f => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64'), A = n => path.join(__dirname, '../pizhy-art/out/fish-' + n + '.png'), O = n => path.join(out, 'test-' + n + '.png');
-fs.writeFileSync(path.join(out, 'test.html'), `<!doctype html><meta charset=utf-8><body style="margin:0;padding:14px;background:#2f74a8;color:#fff;font:14px sans-serif;display:grid;grid-template-columns:auto auto;gap:10px 24px;justify-content:start">${[['Siakap: approved, hand-drawn', A('siakap')], ['Siakap: converted from the photo', O('siakap')], ['Peacock: approved, hand-drawn', A('peacock')], ['Peacock: converted', O('peacock')], ['Siakap: approved, hand-drawn', A('siakap')], ['Siakap: tilted, dim and noisy', O('tilted')]].map(([t, f]) => `<div>${t}<br><img src="${D(f)}" style="image-rendering:pixelated;zoom:3"></div>`).join('')}</body>`);
+fs.writeFileSync(path.join(out, 'test.html'), `<!doctype html><meta charset=utf-8><body style="margin:0;padding:14px;background:#2f74a8;color:#fff;font:14px sans-serif;display:grid;grid-template-columns:auto auto;gap:10px 24px;justify-content:start">${[['Siakap: approved, hand-drawn', A('siakap')], ['Siakap: converted from the photo', O('siakap')], ['Peacock: approved, hand-drawn', A('peacock')], ['Peacock: converted', O('peacock')], ['Siakap: approved, hand-drawn', A('siakap')], ['Siakap: tilted, dim and noisy', O('tilted')], ['Siakap: approved, hand-drawn', A('siakap')], ['Siakap: hanging, dim and noisy', O('hanging')]].map(([t, f]) => `<div>${t}<br><img src="${D(f)}" style="image-rendering:pixelated;zoom:3"></div>`).join('')}</body>`);
 process.exit(codes.some(c => c !== 0) ? 1 : 0);
 });

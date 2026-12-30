@@ -1,0 +1,104 @@
+# Pizhy
+
+Android fishing log + virtual aquarium for Malaysian anglers. Snap a catch, and it becomes a pixel-art fish swimming in your own huge tank. Friends can visit, like, follow and feed your fish. One developer, six-month plan, built in Flutter.
+
+This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **No Flutter code exists yet.**
+
+## Rules the user has set (always follow)
+
+The full rules are loaded from these files:
+
+@memory/pizhy-art-style.md
+@memory/fish-design-accuracy.md
+@memory/fish-swim-animation.md
+@memory/approved-fish.md
+
+In short:
+
+1. **Fish shape must be 100% true to the real species.** Start from a clean, flat, straight side-view photo of an adult fish. If no good one turns up, ask the user for a photo.
+2. **Use the photo only to measure, never as the art.** Draw smooth curves through the measured points in the house style.
+3. **Get the tell-apart details right.** Many fish look alike; small features separate them. Follow step 2 of `pizhy-art/fish-prompt.md`.
+4. **Colour effort must be at least as good as the three approved sprites** (siakap, siakap merah, peacock bass), using real adult colours.
+5. **Check the sprite side by side with the photo** before showing it.
+6. **Pixel art is only for fish, tank and decorations.** The app's screens are clean, modern and professional, never pixel or game-like.
+7. **Keep the approved swim motion** in `pizhy-art/out/swim.html`. Don't change its feel unless asked.
+8. **Scale is 2 px per cm** (minimum 32 px, maximum 600 px). The tank is 9 m × 4 m = 1800 × 800 px.
+9. **When the user says "not for now", don't start it.** Wait until they bring it up.
+
+Write to the user in simple, plain English.
+
+## Decisions already made
+
+These are settled; don't reopen them unless the user does. Details are in `docs/product-plan.md`, which you should read before planning or building a feature.
+
+- **Platform:** Android 8+ first; iOS later from the same code. Bahasa Melayu + English.
+- **Stack:** Flutter, Flame (tank), Firebase (Auth, Firestore, Storage, Functions, FCM), ML Kit cutout on the phone, a vision AI for species ID, Google Play Billing.
+- **Photo to fish:** the phone cuts out and converts the photo; AI suggests the species and the user confirms. A pre-drawn sprite is used when the photo is poor.
+- **Catch log:** only the photo is required. Size is typed by the user. Location is optional, with precision chosen per catch. Works offline.
+- **Tank:** 10 fish free, 30 with premium. Every catch stays in the collection book forever.
+- **Social:** public tanks, one-way follow, like a catch, feed friends' fish. No comments, trading or leaderboards in v1.
+- **Anti-cheat:** verified badge for in-app camera photos, date and duplicate checks, AI check on gallery uploads and reported catches, user reports.
+- **Money:** premium RM9.90/month or RM79/year; coins for decorations; no ads. Only the server changes coin balances.
+- **Sign-in:** Google only, ages 13+.
+- **First goal:** about 100 users within 3 months of launch.
+- **Month 1 of the build** is the photo-to-pixel-fish converter, because it is the riskiest part.
+
+## Status of the fish sprites
+
+The user confirmed on 2026-12-29 that **only three fish designs are good: siakap, siakap merah and peacock bass.** Use these three as the quality and style standard. **Every other fish must be redone from scratch under the rules above.** Don't reuse the old shapes or treat them as a reference.
+
+| Fish | Width | Status |
+| --- | --- | --- |
+| Siakap | 140 px | Approved |
+| Siakap merah | 120 px | Approved |
+| Peacock bass | 120 px | Approved |
+| Toman | 98 px | **Redo from a good photo** |
+| Ikan merah | 58 px | **Redo from a good photo** |
+| Shark | 260 px | **Redo from a good photo** |
+
+The other species are listed under "Species catalogue" in the plan and haven't been started. Their names still need checking against a source.
+
+## Backlog
+
+- Redo toman, ikan merah and shark from good photos, then draw the remaining species.
+- About 3 colour variants per fish. **The user said not for now.** They liked the brighter colours in `pizhy-art/before/fish-peacock-v1.png`.
+- The design screens still show old sprites and old sizes; update them with the current ones.
+- Rebuild the swim motion in Flutter/Flame and test it on a budget phone. It has only been tested in a PC browser.
+- Sharks and catfish have different fins, so they need their own animation setup.
+- Open items at the end of the plan (protected species list, API choice, artist quotes, name check, privacy policy).
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `docs/product-plan.md`, `.pdf` | Full product plan. The PDF includes the two diagrams |
+| `design/index.html` | The six app screens; open in a browser |
+| `design/assets/` | Tank backgrounds and decorations. `old-*` are outdated fish |
+| `pizhy-art/fish.js` | Fish generator: shapes, colours and renderer |
+| `pizhy-art/fish-prompt.md` | Step-by-step prompt for designing a new fish |
+| `pizhy-art/pngread.js` | Reads a reference PNG for measuring |
+| `pizhy-art/add-siakapmerah.js` | Example of turning measured points into a fish entry. It rewrites `fish.js`, so don't run it casually |
+| `pizhy-art/swim-template.html`, `swim-build.js` | Swim animation source and builder |
+| `pizhy-art/out/` | Current sprites, comparison pages and `swim.html` |
+| `pizhy-art/before/`, `fish-v3-backup.js` | Older versions, kept for reference |
+| `pizhy-art/ref/siakap-ref.png` | The user's reference photo; the standard for a good photo |
+| `memory/` | The user's rules and decisions |
+
+## Commands
+
+Only Node.js is needed; there are no packages to install.
+
+- Draw all sprites: `node pizhy-art/fish.js`
+- Rebuild the animation (must run inside `pizhy-art`): `cd pizhy-art`, then `node swim-build.js`
+- Preview server: `node pizhy-art/serve.js`, then open http://localhost:5180/out/swim.html
+
+## Online versions
+
+These are private and need the same Claude account. They are the live versions; the copies here are from 2026-12-29.
+
+- Product plan: https://claude.ai/artifact/CQDUaCFpsnUaB7zeyjCGxQ
+- Design canvas: https://claude.ai/artifact/WrFvgfzftubQ8RmbPHiA4P
+
+## Remembering new rules
+
+When the user sets a new lasting rule, add it to a file in `memory/`, list it in `memory/MEMORY.md`, and import it above, so it travels with the project.

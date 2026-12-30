@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Siakap merah swimming</title><style>
+*{box-sizing:border-box}body{margin:0;padding:16px;font:14px/1.5 system-ui,sans-serif;background:#f4f7f9;color:#12222f}
+#wrap{max-width:1200px;margin:auto}canvas{display:block;width:100%;border-radius:12px;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+button{font:inherit;min-height:40px;padding:0 14px;border:1px solid #b8c6d0;background:#fff;color:inherit;border-radius:8px;cursor:pointer}
+button[aria-pressed=true]{background:#12496b;border-color:#12496b;color:#fff}button:focus-visible{outline:3px solid #5aa9d6;outline-offset:2px}
+p{margin:10px 0 0;color:#4a5c69}</style></head><body><div id="wrap"><canvas id="c" role="img" aria-label="Pixel siakap merah swimming in a tank"></canvas>
+<div class="bar"><button data-s="0.6" aria-pressed="false">Slow</button><button data-s="1" aria-pressed="true">Cruise</button><button data-s="1.8" aria-pressed="false">Fast</button><button id="pause" aria-pressed="false">Pause</button><button id="more" aria-pressed="false">Add siakap and peacock bass</button></div>
+<p>Tap the water and the siakap merah swims there.</p></div><script>
+const DATA=/*DATA*/;
+const cv=document.getElementById('c'),g=cv.getContext('2d');let W=360,H=200,S=3,rate=1,paused=false,more=false,T=0,bg;
+const rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v,sin=Math.sin,cos=Math.cos;
+// W,H = tank in fish pixels; S = screen pixels per fish pixel. Everything moves in screen pixels, so motion is smooth.
+function size(){const w=document.getElementById('wrap').clientWidth,k=w>=1000?3:w>=560?2:1.1;W=w/k;H=cl(W*.5,180,230);S=Math.min(4,k*Math.min(2,devicePixelRatio||1));cv.width=Math.round(W*S);cv.height=Math.round(H*S);back()}
+function back(){bg=document.createElement('canvas');const w=bg.width=Math.ceil(W),h=bg.height=Math.ceil(H),b=bg.getContext('2d');const C=['#4b9ac6','#4694c1','#408cb9','#3b84b1','#357ba8','#2f729e','#2a6993','#256088','#20577d'];
+ C.forEach((c,i)=>{const y=Math.floor(h*i/C.length);b.fillStyle=c;b.fillRect(0,y,w,h);if(i){b.fillStyle=C[i-1];for(let x=0;x<w;x++){if((x&1)===0)b.fillRect(x,y,1,1);if((x&3)===1)b.fillRect(x,y+1,1,1)}}});
+ for(let x=0;x<w;x++){const q=16+Math.round(3*sin(x/31)+2*sin(x/13));b.fillStyle='#b99f72';b.fillRect(x,h-q,1,q);b.fillStyle='#d3bb8c';b.fillRect(x,h-q,1,2)}
+ for(let i=0;i<w/3;i++){b.fillStyle=i%2?'#9c8459':'#e0cb9f';b.fillRect(Math.floor((i*47.3)%w),h-11+(i*7)%11,1,1)}}
+function plants(){[.06,.09,.13,.86,.9,.94].forEach((p,i)=>{const n=36+(i*17)%30,x0=W*p;for(let k=0;k<n;k++){const s=sin(T*.9+i*1.3-k/13)*k*k/n/9;g.fillStyle=(k%7<3)?'#3f8f5c':'#2f7550';g.fillRect((x0+s)*S,(H-14-k)*S,3*S,S+1);if(k%9===4){g.fillStyle='#57aa70';g.fillRect((x0+s+((k%2)?3:-3))*S,(H-14-k)*S,3*S,S)}}})}
+class Fish{
+ constructor(k,o){Object.assign(this,DATA[k],{x:W*.5,y:H*.42,v:14,vy:0,th:0,dth:0,ph:0,amp:.5,tilt:0,cruise:26,fp:rnd(0,6),scull:.5,fold:0,off:document.createElement('canvas')},o);this.goal=this.th;this.hist=Array(90).fill(this.th);
+  const im=new Image();im.onload=()=>this.load(im);im.src=this.src;this.pick()}
+ load(im){const {w,h,n}=this,c=document.createElement('canvas');c.width=w;c.height=h*n;const q=c.getContext('2d');q.drawImage(im,0,0);const d=q.getImageData(0,0,w,h*n).data;this.L=[];
+  for(let l=0;l<n;l++){const px=new Uint32Array(d.buffer.slice(l*w*h*4,(l+1)*w*h*4));let x0=w,x1=0,y0=h,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[y*w+x]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}this.L.push({px,x0,x1:x1+1,y0,y1:y1+1})}
+  // smoothed back and belly lines: fins hinge here
+  const B=this.L[0],t=[],b=[];for(let x=0;x<w;x++){let a=-1,z=-1;for(let y=0;y<h;y++)if(B.px[y*w+x]){if(a<0)a=y;z=y+1}t[x]=a;b[x]=z}for(let x=B.x0-1;x>=0;x--){t[x]=t[x+1];b[x]=b[x+1]}for(let x=B.x1;x<w;x++){t[x]=t[x-1];b[x]=b[x-1]}
+  const sm=a=>Float32Array.from(a,(_,x)=>{let s=0,k=0;for(let i=-3;i<=3;i++){const v=a[x+i];if(v!==undefined){s+=v;k++}}return s/k});this.top=sm(t);this.bot=sm(b);this.ready=true}
+ pick(){const m=this.w/2+10,right=this.x<W/2;this.tx=right?rnd(Math.max(W*.6,W-m-50),Math.max(W*.62,W-m)):rnd(Math.min(m,W*.38),Math.min(m+50,W*.4));this.ty=rnd(H*.24,H*.62);this.burst=rnd(.8,1.25);this.quick=1}
+ step(dt){if(!this.ready)return;const r=rate,dx=this.tx-this.x,dy=this.ty-this.y,ax=Math.abs(dx);
+  if(ax<14)this.pick();else this.goal=dx>0?0:Math.PI;
+  // turning = damped spring on heading; head leads, tail follows (history)
+  const kk=7*r;this.dth+=((this.goal-this.th)*kk-this.dth*2*Math.sqrt(kk))*dt;this.th+=this.dth*dt;const turn=cl(Math.abs(this.dth)/2.2,0,1);
+  this.hist.unshift(this.th);this.hist.pop();this.dt=dt;
+  const beat=.82+.18*sin(T*.55+this.fp),want=(this.cruise*this.burst*beat*this.quick*(1-.6*turn))*r*cl(ax/60+.35,.35,1);
+  this.v+=(want-this.v)*Math.min(1,dt*1.5);this.vy+=(cl(dy*.45,-want*.35,want*.35)-this.vy)*Math.min(1,dt*1.2);
+  this.x+=this.v*cos(this.th)*dt;this.y=cl(this.y+this.vy*dt,this.h*.5+2,H-20-this.h*.5);
+  const e=this.v/42;this.amp+=(cl(.42+e*.5+turn*.35,.4,1.05)-this.amp)*Math.min(1,dt*2);this.ph+=dt*(2.3+this.v*.115+turn*1.5);
+  this.fold+=(cl((e-.75)*1.1,0,.8)-turn*.3-this.fold)*Math.min(1,dt*2);this.scull+=(cl(1.15-e*.8+turn*.5,.25,1.2)-this.scull)*Math.min(1,dt*2);this.fp+=dt*(3.1+turn*2.5)*Math.sqrt(r);
+  this.tilt+=(cl(this.vy/60,-.2,.2)-this.tilt)*Math.min(1,dt*2)}
+ yaw(u){const q=Math.min(88,u*.34/Math.sqrt(rate)/Math.max(.004,this.dt||.016)),i=q|0;return this.hist[i]+(this.hist[i+1]-this.hist[i])*(q-i)}
+ draw(){if(!this.ready)return;const {w,h,L,top,bot,ph,fp,amp,fold,scull}=this,N=L.length,pad=10;
+  // spine: swim wave travelling head to tail, amplitude growing smoothly, seen from the side
+  const X=new Float32Array(w+1),Z=new Float32Array(w+1),Y=new Float32Array(w+1),M=new Float32Array(w+1),root=w*.6;let x=0,z=0;
+  for(let i=w;i>=0;i--){const u=1-i/w,a=(.07+.18*u+.6*u*u)*amp,wv=a*sin(ph-u*4.2),y=this.yaw(u)+wv;X[i]=x;Z[i]=z;x-=cos(y);z-=sin(y);Y[i]=.9*a*sin(ph-u*4.2-1.1);M[i]=1-.2*(1-Math.abs(cos(y)))+.13*wv}
+  const rx=X[root|0];let mn=1e9,mx=-1e9;for(let i=0;i<=w;i++){X[i]-=rx;mn=Math.min(mn,X[i]);mx=Math.max(mx,X[i])}
+  const til=Math.tan(this.tilt),ox=Math.floor((this.x+w*.1*cos(this.th)+mn)*S)-1,cw=Math.ceil((mx-mn)*S)+3,ch=Math.ceil((h+2*pad)*S),oyf=(this.y-h/2-pad)*S,oy=Math.floor(oyf),fr=oyf-oy,sx=(this.x+w*.1*cos(this.th))*S-ox;
+  if(this.off.width<cw||this.off.height!==ch){this.off.width=cw+40;this.off.height=ch;this.id=null}
+  const oc=this.oc=this.off.getContext('2d');if(!this.id){this.id=oc.createImageData(this.off.width,ch);this.u32=new Uint32Array(this.id.data.buffer)}
+  const out=this.u32,ow=this.off.width;out.fill(0);
+  // which part of the spine is behind each screen column (more than one while turning; nearest first)
+  const cols=Array.from({length:cw},()=>[]);for(let i=0;i<w;i++){const a=X[i]*S+sx,b=X[i+1]*S+sx,lo=Math.min(a,b),hi=Math.max(a,b);for(let c=Math.ceil(lo-.5);c+.5<hi;c++)if(c>=0&&c<cw)cols[c].push([i+(c+.5-a)/(b-a),Z[i]])}
+  const F=[null,null,0,0,0,0].map(()=>null),tl=L[1],tcy=(tl.y0+tl.y1)/2,thh=(tl.y1-tl.y0)/2,P=L[N-1],pvx=P.x1-1,pvy=P.y0+(P.y1-P.y0)*.45;
+  // fin poses
+  const spH=1-.42*Math.max(0,fold)+.09*sin(fp*.45),spK=-.55*Math.max(0,fold)-.13*sin(fp*.45+.8);
+  const pf=.5+.5*sin(fp),pa=(-.12+.62*pf)*scull,pl=1-.42*scull*(.5+.5*cos(fp)),pc=cos(-pa),ps=sin(-pa);
+  const pvK=-.28*sin(fp*.62+1)*(.5+.5*scull)-.55*Math.max(0,fold),pvH=1-.1*sin(fp*.62+2)*scull-.25*Math.max(0,fold);
+  const fan=1+.11*sin(ph*.5+.6)-.04*fold;
+  const at=(l,a,b)=>{a=Math.floor(a);b=Math.floor(b);return a<0||b<0||a>=w||b>=h?0:l.px[b*w+a]};
+  for(let c=0;c<cw;c++){const list=cols[c];if(list.length>1)list.sort((a,b)=>b[1]-a[1]);
+   for(let q=0;q<list.length&&q<3;q++){const s=list[q][0],i=Math.min(w-1,s|0),f=s-i,dy=Y[i]+(Y[i+1]-Y[i])*f+((c+.5-sx)/S)*til*(cos(this.th)<0?-1:1)*(cos(this.th)<0?-1:1),m=M[i]+(M[i+1]-M[i])*f,tp=top[i]+(top[Math.min(w-1,i+1)]-top[i])*f,bt=bot[i]+(bot[Math.min(w-1,i+1)]-bot[i])*f;
+    const tq=cl((tl.x1-s)/(tl.x1-tl.x0),0,1);
+    for(let r=0;r<ch;r++){const o=r*ow+c;if(out[o])continue;const y=(r+.5-fr)/S-pad-dy;let p=0;
+     // pectoral: paddles around its root
+     if(s>P.x0-8&&s<P.x1+3&&y>P.y0-14&&y<P.y1+14){const a=s-pvx,b=y-pvy,ra=(a*pc-b*ps)/pl,rb=a*ps+b*pc;p=at(P,pvx+ra,pvy+rb)}
+     if(!p)p=at(L[0],s,y);
+     // tail: rays fan open and shut, tips trail the middle
+     if(!p&&s<tl.x1+1){const v=(y-tcy)/thh,yy=tcy+(y-tcy)/(1+(fan-1)*tq),xx=s-1.5*tq*v*v*amp*sin(ph-5.2);p=at(tl,xx,yy)}
+     if(!p&&y<tp+3){const d=(tp-y);
+      // spiny dorsal: rises and folds back
+      const A=L[2];if(s>A.x0-9&&s<A.x1+4){const e=d/spH,xx=s-spK*Math.max(0,e);p=at(A,xx,this.lerp(top,xx)-e)}
+      // soft dorsal: ripple running front to back
+      const B=L[3];if(!p&&s>B.x0-5&&s<B.x1+5){const k=Math.max(0,d)/8,pin=cl((B.x1-s)/12,0,1),rp=sin(ph*.8+s*.13)*pin,e=d/(1+.15*rp),xx=s+k*(1.5*rp+Math.max(0,fold)*pin);p=at(B,xx,this.lerp(top,xx)-e)}}
+     if(!p&&y>bt-3){const d=y-bt;
+      const C=L[4];if(s>C.x0-5&&s<C.x1+5){const k=Math.max(0,d)/8,rp=sin(ph*.8+s*.11+1.4),e=d/(1+.12*rp),xx=s+k*(1.6*rp+Math.max(0,fold));p=at(C,xx,this.lerp(bot,xx)+e)}
+      const D=L[5];if(!p&&s>D.x0-14&&s<D.x1+6){const e=d/pvH,xx=s-pvK*Math.max(0,e)-.25*sin(fp*.62-e*.18)*Math.max(0,e)*.25;p=at(D,xx,this.lerp(bot,xx)+e)}}
+     if(p){const R=Math.min(255,(p&255)*m),G=Math.min(255,(p>>8&255)*m),B2=Math.min(255,(p>>16&255)*m);out[o]=(255<<24|B2<<16|G<<8|R)>>>0}}}}
+  oc.putImageData(this.id,0,0);g.drawImage(this.off,0,0,cw,ch,ox,oy,cw,ch)}
+ lerp(a,x){x=cl(x-.0,0,this.w-1.001);const i=x|0;return a[i]+(a[i+1]-a[i])*(x-i)}
+ shadow(){if(!this.ready)return;const r=this.w*.4*(.35+.65*Math.abs(cos(this.th)));g.fillStyle='rgba(60,45,20,.16)';for(let i=0;i<3;i++){g.beginPath();g.ellipse(this.x*S,(H-8)*S,r*S*(1-i*.2),(3.2-i*.8)*S,0,0,7);g.fill()}}}
+let bub=[];size();const main=new Fish('merah',{});const extra=[new Fish('siakap',{x:W*.25,y:H*.6,cruise:20}),new Fish('peacock',{x:W*.75,y:H*.3,cruise:24,th:Math.PI})];
+function frame(dt){T+=dt;const A=more?[...extra,main]:[main];A.forEach(f=>f.step(dt));g.imageSmoothingEnabled=false;g.drawImage(bg,0,0,bg.width*S,bg.height*S);plants();A.forEach(f=>f.shadow());A.forEach(f=>f.draw());
+ if(Math.random()<dt*.35)bub.push({x:main.x+cos(main.th)*main.w*.5,y:main.y,s:rnd(1.2,2.4),p:rnd(0,6)});bub=bub.filter(b=>b.y>4);g.fillStyle='rgba(205,234,247,.8)';bub.forEach(b=>{b.y-=dt*(14+b.s*4);g.fillRect((b.x+sin(b.y/7+b.p)*2)*S,b.y*S,b.s*S,b.s*S)})}
+let last=0;function loop(t){const dt=Math.min(.04,(t-last)/1000||0);last=t;if(!paused&&dt>0)frame(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{rate=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+const pb=document.getElementById('pause'),setP=v=>{paused=v;pb.setAttribute('aria-pressed',v);pb.textContent=v?'Play':'Pause'};pb.onclick=()=>setP(!paused);
+document.getElementById('more').onclick=e=>{more=!more;e.target.setAttribute('aria-pressed',more)};
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),m=main.w/2+8;main.tx=cl((e.clientX-r.left)/r.width*W,Math.min(m,W/2),Math.max(W-m,W/2));main.ty=cl((e.clientY-r.top)/r.height*H,H*.2,H*.68);main.burst=1.15;main.quick=1.5};
+addEventListener('resize',size);if(matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>setP(true),600);
+</script></body></html>

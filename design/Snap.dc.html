@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log a catch</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+img{display:block}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0d1419; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #ffffff; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="height: 64px; flex: none; box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; justify-content: space-between">
+    <a href="Main.dc.html" aria-label="Close camera" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 17px; font-weight: 600">Log a catch</h1>
+    <button aria-label="Flash: off" style="width: 44px; height: 44px; border: none; background: none; color: #ffffff; display: flex; align-items: center; justify-content: center; padding: 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L6 13h5l-1 8 7-10h-5z"/><path d="M4 4l16 16"/></svg>
+    </button>
+  </header>
+
+  <section aria-label="Camera preview" style="position: relative; flex: 1; margin: 0 12px; border-radius: 20px; overflow: hidden; background: #3b4a42">
+    <div style="position: absolute; left: 0; right: 0; top: 0; height: 52%; background: #8aa3b3"></div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 48%; background: #4c4a3f"></div>
+    <img src="assets/catch-photo.svg" alt="" style="position: absolute; left: 50%; top: 50%; width: 260px; transform: translate(-50%, -50%); opacity: 0.28; filter: grayscale(1)">
+    <div style="position: absolute; left: 50%; top: 50%; width: 310px; height: 170px; transform: translate(-50%, -50%)">
+      <div style="position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-left: 3px solid #ffffff; border-top: 3px solid #ffffff; border-top-left-radius: 12px"></div>
+      <div style="position: absolute; right: 0; top: 0; width: 32px; height: 32px; border-right: 3px solid #ffffff; border-top: 3px solid #ffffff; border-top-right-radius: 12px"></div>
+      <div style="position: absolute; left: 0; bottom: 0; width: 32px; height: 32px; border-left: 3px solid #ffffff; border-bottom: 3px solid #ffffff; border-bottom-left-radius: 12px"></div>
+      <div style="position: absolute; right: 0; bottom: 0; width: 32px; height: 32px; border-right: 3px solid #ffffff; border-bottom: 3px solid #ffffff; border-bottom-right-radius: 12px"></div>
+    </div>
+    <span style="position: absolute; left: 50%; top: 16px; transform: translateX(-50%); white-space: nowrap; display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: rgba(13,20,25,0.72); font-size: 13px; font-weight: 500">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5fd08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      Photos taken here are verified
+    </span>
+    <p style="position: absolute; left: 16px; right: 16px; bottom: 16px; margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(13,20,25,0.72); font-size: 14px; line-height: 1.45; text-align: center; color: #e6edf2">Fit the whole fish inside the frame. A side view works best.</p>
+  </section>
+
+  <div style="height: 176px; flex: none; box-sizing: border-box; padding: 22px 32px 24px; display: flex; flex-direction: column; justify-content: space-between">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <a href="Result.dc.html" aria-label="Choose from gallery (not verified)" style="width: 48px; height: 48px; border-radius: 12px; background: #5b6b7b; border: 2px solid #ffffff; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
+      </a>
+      <a href="Result.dc.html" aria-label="Take photo" style="width: 78px; height: 78px; border-radius: 50%; border: 4px solid #ffffff; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
+        <span style="width: 62px; height: 62px; border-radius: 50%; background: #ffffff"></span>
+      </a>
+      <button aria-label="Switch camera" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: rgba(255,255,255,0.14); color: #ffffff; display: flex; align-items: center; justify-content: center; padding: 0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg>
+      </button>
+    </div>
+    <p style="margin: 0; text-align: center; font-size: 13px; color: #9fb0bf">No signal? Your catch is saved and processed later.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

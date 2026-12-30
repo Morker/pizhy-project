@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "pizhy-art", "runtimeExecutable": "node", "runtimeArgs": ["pizhy-art/serve.js"], "port": 5180 }
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.claude/settings.local.json
+# real catch photos can show people and places, so they stay on this PC
+test-photos/*
+!test-photos/README.md
+converter/out/

@@ -49,20 +49,23 @@ class Store {
     };
   }
 
-  /// Saves several changes together, with new [photos] and [settings] by name: all of them, or none.
-  Future<void> save(Iterable<Catch> changed, {Map<String, Uint8List> photos = const {}, Map<String, String> settings = const {}}) async {
+  /// Saves several changes together, with new [photos] and [settings] by name, and deletes [gone]: all of it, or nothing.
+  Future<void> save(Iterable<Catch> changed, {Iterable<Catch> gone = const [], Map<String, Uint8List> photos = const {}, Map<String, String> settings = const {}}) async {
     final t = _db.transactionList([_catches, _photos, _settings], idbModeReadWrite);
     await Future.wait([
       for (final p in photos.entries) t.objectStore(_photos).put(p.value, p.key),
       for (final c in changed) t.objectStore(_catches).put(c.toRow(), c.id),
       for (final s in settings.entries) t.objectStore(_settings).put(s.value, s.key),
+      for (final c in gone) ...[t.objectStore(_catches).delete(c.id), t.objectStore(_photos).delete(c.photo)],
     ]);
     await t.completed;
   }
 
-  Future<void> delete(Catch c) async {
-    final t = _db.transactionList([_catches, _photos], idbModeReadWrite);
-    await Future.wait([t.objectStore(_catches).delete(c.id), t.objectStore(_photos).delete(c.photo)]);
+  /// Deletes everything and starts with [settings].
+  Future<void> clear(Map<String, String> settings) async {
+    final t = _db.transactionList([_catches, _photos, _settings], idbModeReadWrite);
+    await Future.wait([for (final s in [_catches, _photos, _settings]) t.objectStore(s).clear()]);
+    await Future.wait([for (final s in settings.entries) t.objectStore(_settings).put(s.value, s.key)]);
     await t.completed;
   }
 

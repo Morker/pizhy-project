@@ -2,7 +2,7 @@
 
 Android fishing log + virtual aquarium for Malaysian anglers. Snap a catch and pick its name; a scan checks it, and that species' pixel-art fish joins your own huge tank. Friends can visit, like, follow and feed your fish. One developer, six-month plan, built in Flutter.
 
-This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **The real app is in `app/` (Flutter). Stages 1 and 2 run as a web app; see `app/HANDOVER.md`.**
+This folder was packed on 2026-12-29 to move the project to another device. Planning is finished. Work so far is the plan, six screen designs, the fish sprites and the swim animation. **The real app is in `app/` (Flutter). Stages 1 and 2 run as a web app; stage 3 (accounts and saving online) is built and tested on the PC but not online; see `app/HANDOVER.md`.**
 
 ## Rules the user has set (always follow)
 
@@ -13,6 +13,7 @@ The full rules are loaded from these files:
 @memory/fish-swim-animation.md
 @memory/approved-fish.md
 @memory/scan-not-convert.md
+@memory/backend-postgres.md
 
 In short:
 
@@ -33,7 +34,7 @@ Write to the user in simple, plain English.
 These are settled; don't reopen them unless the user does. Details are in `docs/product-plan.md`, which you should read before planning or building a feature.
 
 - **Platform (changed 2026-12-30):** a web app that installs on the phone (PWA) first, made perfect, then Android 8+; iOS later. Same Flutter code for all. Bahasa Melayu + English.
-- **Stack:** Flutter, Flame (tank), Firebase (Auth, Firestore, Storage, Functions, FCM), a vision AI for the species scan, Google Play Billing.
+- **Stack (changed 2026-12-31):** Flutter, Flame (tank), our own server (`server/`, Node.js) on PostgreSQL or Supabase instead of Firebase, Google sign-in, a vision AI for the species scan, Google Play Billing. Phone alerts are still open.
 - **Photo to fish (changed 2026-12-30):** photos are NOT converted to pixels. The user picks the fish name and types the length, an AI scan checks the photo against the name, and our hand-drawn sprite of that species joins the tank. A mismatch asks "change it?" but never blocks. A species not drawn yet shows as a generic fish.
 - **Catch log:** photo, fish name and length are required. Location is optional, with precision chosen per catch. Works offline.
 - **Tank:** 10 fish free, 30 with premium. Every catch stays in the collection book forever.
@@ -83,15 +84,18 @@ The other species are listed under "Species catalogue" in the plan and haven't b
 | `pizhy-art/out/` | Current sprites, comparison pages and `swim.html` |
 | `pizhy-art/before/`, `fish-v3-backup.js` | Older versions, kept for reference |
 | `pizhy-art/ref/siakap-ref.png` | The user's reference photo; the standard for a good photo |
+| `server/` | The server: accounts, saving online, photos, coins. `src/backend.js` is the only file that knows which database is used. See `server/README.md` |
 | `converter/` | **Shelved 2026-12-30.** Photo-to-fish converter test: `convert.js` (the converter), `index.html` + `serve.js` (test page), `test.js` (checks) |
 | `test-photos/` | The user's real catch photos and saved outlines. Private: ignored by Git |
 | `memory/` | The user's rules and decisions |
 
 ## Commands
 
-- App (inside `app/`): `node tool/build_web.js` builds it, `node tool/serve_web.js` shows it at http://localhost:5193, `node tool/try_web.js`, `try_stage2.js` and `try_store.js` use it like a person in real Chrome, `flutter test` runs the tests
+- App (inside `app/`): `node tool/build_web.js` builds it, `node tool/serve_web.js` shows it at http://localhost:5193, `node tool/try_web.js`, `try_stage2.js`, `try_store.js`, `try_test_room.js` and `try_account.js` use it like a person in real Chrome, `flutter test` runs the tests
 
-Only Node.js is needed; there are no packages to install.
+- Server (inside `server/`): `npm install` once, `npm test` checks it on both databases (needs PostgreSQL installed)
+
+For the rest only Node.js is needed; there are no packages to install.
 
 - Draw all sprites: `node pizhy-art/fish.js`
 - Rebuild the animation (must run inside `pizhy-art`): `cd pizhy-art`, then `node swim-build.js`

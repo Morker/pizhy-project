@@ -3,3 +3,4 @@
 - [Fish swim animation](fish-swim-animation.md) — Approved 2026-12-29: smooth motion with moving fins; keep as the standard
 - [Approved fish](approved-fish.md) — Only siakap, siakap merah, peacock bass and toman are approved; redo all others under the rules
 - [Scan, not convert](scan-not-convert.md) — Photos are only scanned to verify the fish the user picked; the tank shows hand-drawn sprites (decided 2026-12-30)
+- [Backend: PostgreSQL or Supabase](backend-postgres.md): one file handles the difference; no Firebase

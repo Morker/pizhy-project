@@ -27,11 +27,23 @@ Decorate and store, moving decorations, coins, badges and medals, daily care, st
 - `node tool/art/export.js shop` adds the shop pictures, medals and machine without emptying `assets/art`. After a full export, run it too.
 - Left out, because they cannot be true yet: coin packs, buying Premium (its items can be tried on only), extra coins for verified catches, name in the shared picture, and the settings that need an account (name, alerts, blocked people, sign out, delete account, help and privacy pages).
 
+## Stage 3: built, not online yet
+Google sign-in, age check, name, saving online (catches, photos, room, coins), sign out, delete account. The server is in `../server`; read `server/README.md`. The user chose PostgreSQL over Firebase on 2026-12-31, with both our own PostgreSQL and Supabase possible.
+
+- `lib/data/cloud.dart` talks to the server, `lib/data/online.dart` decides what is sent and when. The phone's database still comes first. Every change goes on a list saved with it; the server checks the list, decides coins and prizes, and its answer replaces what the phone thought.
+- With no signal: logging, editing, feeding, cleaning and arranging work and are sent later. Care counts for the day it was done, up to 3 days back. Buying and the capsule machine need signal, because only the server may do them.
+- **Without a server at the same address the app works on the phone only, as in stage 2.** So the new app may go online before the server does. Once a phone has seen the server, sign-in is needed.
+- First sign-in on a phone with catches: catches and photos go along; coins, items, tokens and streak start fresh (they could be faked). Not confirmed by the user: they were asked, and closed the question. The same for "sign in first", which follows the design.
+- Signing out needs everything sent first, then empties the phone. Someone else signing in never sees or sends the first person's catches.
+- After changing items, prices, fish or rules: `dart run tool/export_rules.dart`.
+- Left out: links to the privacy policy and terms on the welcome (not written yet; **needed before inviting people**), phone alerts, blocked people.
+- Google's real button and sign-in window have never been tried: that needs the user's Google client ID. The tests use a stand-in that signs the same way.
+
 ## Test room
 Seven taps on the title "Settings" open a test room: only the fish with a finished drawing (4 now), every item (Premium too), prize and badge, 99,999 coins and 999 tokens. It has its own database (`pizhy-test-2`, filled by `lib/data/test_room.dart`), always says "Test room", and never touches the own room. The app always starts in the own room. Anyone who knows the taps can open it; nothing there is real. When a new fish is approved, give that database a new name so it is filled again. Take it out, or tie it to the owner's account, in stage 5.
 
 ## Tested
-On a Windows PC only: 49 automatic tests, and four walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) and `tool/try_test_room.js`. Up to three can run at the same time. Room and tank backgrounds match the design.
+On a Windows PC only: 56 automatic tests, 27 server checks, and five walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) `tool/try_test_room.js` and `tool/try_account.js` (sign in, save online, no signal, sign out and back, delete; needs PostgreSQL and `npm install` in `server/`). Up to three can run at the same time. Room and tank backgrounds match the design.
 
 ## Online
 Since 2026-12-31 the stage 2 build is at **https://pizhy.mightide.online**, on the user's own server with https. All four walkthroughs passed against it, test room included. Offline use of stage 2 was tested on the PC only; stage 1 was also tested online with the network cut.
@@ -52,7 +64,7 @@ The product plan is laid out by month; these stages are the build order.
 
 1. **Done, not yet tried on a phone:** room, tank, catch log, collection, saved on the device, offline, English and Malay.
 2. **Done, not yet tried on a phone:** decorate and store, coins, badges and medals, daily care, streaks, tokens, capsule machine, phone on its side, sharing. The rest of settings moved to stages 3 and 5, because it needs an account.
-3. **Next, Firebase:** Google sign-in, sync, photo storage, security rules. The server owns coins, tokens, streak days and capsule prizes. The user creates the Firebase project.
+3. **Built, not online:** Google sign-in, saving online, photo storage, and a server that owns coins, tokens, streak days and capsule prizes. Next: the user makes a Google client ID and picks where the database runs.
 4. **AI photo check** through the server: match, looks like another fish, refused, no signal. The user chooses the paid AI.
 5. **Friends:** visits, follow, likes, feeding, Explore, notifications, reports, account deletion, and a hidden admin screen only for the owner's account.
 6. **Premium** with Google Play Billing, privacy policy, Play Store release.
@@ -71,7 +83,7 @@ Preview: `node design/serve.js`, then http://localhost:5182/room.html. The previ
 | Capsule machine | `capsule.js`, `capsule-art.js` | Yes |
 | Coins, care, badges, medals | `room.js`, `capsule.js`, `badge-art.js` | Yes |
 | Sideways view, sharing | `room.js` | Yes; no name in the picture yet |
-| Welcome and sign-in | `room.js` | No, stage 3 |
+| Welcome and sign-in | `room.js` | Yes, without the policy links |
 | Explore, visits, notifications | `room.js` | No, stage 5 |
 
 ## Settled rules for the next stages
@@ -83,4 +95,4 @@ Preview: `node design/serve.js`, then http://localhost:5182/room.html. The previ
 - Only the four approved fish are drawn; others show as a generic fish. Toman only drifts.
 
 ## Not user-decided
-Package id `my.pizhy.app` (permanent once on Play); staying with Flutter for the web app; catches live in one browser only until sign-in exists.
+Package id `my.pizhy.app` (permanent once on Play); staying with Flutter for the web app; coins starting fresh at the first sign-in; sign-in before anything else.

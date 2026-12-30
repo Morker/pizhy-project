@@ -338,7 +338,7 @@ class _TakeState extends State<TakePhoto> with WidgetsBindingObserver {
                   ],
                 ),
                 const SizedBox(height: 18),
-                Text(app.t('c.stays'), textAlign: TextAlign.center, style: type(16, color: const Color(0xFFC5DCEA))),
+                Text(app.t(app.signedIn ? 'c.online' : 'c.stays'), textAlign: TextAlign.center, style: type(16, color: const Color(0xFFC5DCEA))),
               ],
             ),
           ),

@@ -8,10 +8,12 @@ import 'art/art.dart';
 import 'core/look.dart';
 import 'core/words.dart';
 import 'data/app_state.dart';
+import 'data/cloud.dart';
 import 'data/device.dart' as device;
 import 'data/store.dart';
 import 'data/test_room.dart';
 import 'screens/room_screen.dart';
+import 'screens/welcome_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +30,7 @@ class PizhyApp extends StatefulWidget {
   State<PizhyApp> createState() => _PizhyState();
 }
 
-class _PizhyState extends State<PizhyApp> {
+class _PizhyState extends State<PizhyApp> with WidgetsBindingObserver {
   AppState? _state;
   bool _bad = false, _switching = false;
   AppState? _own, _test;
@@ -36,14 +38,31 @@ class _PizhyState extends State<PizhyApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    device.whenOnline(() => _own?.soon(0));
     _open();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back in the app: get what another phone did, and send what is waiting.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _own?.soon(0);
   }
 
   Future<void> _open() async {
     if (_bad) setState(() => _bad = false);
     try {
-      final art = Art.load(), s = widget.state ?? AppState(await Store.open(device.deviceDatabase()), phoneLanguage: device.deviceLanguage);
-      if (widget.state == null) await s.load();
+      final art = Art.load(), s = widget.state ?? AppState(await Store.open(device.deviceDatabase()), phoneLanguage: device.deviceLanguage, cloud: Cloud(Uri.base));
+      if (widget.state == null) {
+        await s.load();
+        await s.findServer();
+      }
       await art;
       _own = s..onSwitch = _switch;
       if (mounted) setState(() => _state = s);
@@ -77,7 +96,8 @@ class _PizhyState extends State<PizhyApp> {
   Widget build(BuildContext context) {
     final s = _state, l = device.deviceLanguage == 'ms' ? 1 : 0;
     MaterialApp app() => MaterialApp(
-      key: ValueKey(s?.test ?? false), // the other room starts at its own first screen
+      // the other room, and signing in or out, start at their own first screen
+      key: ValueKey((s?.test ?? false, s?.needSignIn ?? false)),
       title: 'Pizhy',
       debugShowCheckedModeBanner: false,
       locale: const [Locale('en', 'GB'), Locale('ms')][s?.lang ?? l],
@@ -88,7 +108,7 @@ class _PizhyState extends State<PizhyApp> {
       scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: PointerDeviceKind.values.toSet()),
       builder: (c, child) => Frame(state: s, child: child!),
       home: s != null
-          ? const HomeScreen()
+          ? (s.needSignIn ? const WelcomeScreen() : const HomeScreen())
           : Scaffold(
               backgroundColor: C.bar,
               body: _bad

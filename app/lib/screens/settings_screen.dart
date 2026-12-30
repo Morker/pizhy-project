@@ -4,6 +4,7 @@ import '../core/look.dart';
 import '../data/app_state.dart';
 import '../data/catch.dart';
 import '../data/device.dart' as device;
+import 'account_box.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -61,6 +62,14 @@ class _SettingsState extends State<SettingsScreen> {
                     const SizedBox(height: 10),
                     Btn(app.t('testOut'), kind: Kind.soft, onTap: () => app.onSwitch?.call(false)),
                   ]),
+                if (app.signedIn) ...[
+                  head('sAcc'),
+                  Container(
+                    padding: const EdgeInsets.only(top: 12, bottom: 14),
+                    decoration: const BoxDecoration(border: Border(top: BorderSide(color: C.line))),
+                    child: const AccountBox(),
+                  ),
+                ],
                 head('sApp'),
                 box('langT', [Seg(const {0: 'English', 1: 'Bahasa Melayu'}, app.lang, app.setLang)]),
                 if (!device.installed)
@@ -76,7 +85,8 @@ class _SettingsState extends State<SettingsScreen> {
                   Text(app.t(see)),
                   Text('${app.t('placeN')} ${app.t('soloP')}', style: small),
                 ]),
-                box('dataT', [Text(app.t('dataP'), style: small)]),
+                box('dataT', [Text(app.t(app.signedIn ? 'dataOn' : 'dataP'), style: small)]),
+                if (app.signedIn) const LeaveBox(),
               ],
             ),
           ),

@@ -28,6 +28,14 @@
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.pizhyPrompt = e; });
     addEventListener('appinstalled', () => { window.pizhyPrompt = null; });
     window.pizhyInstall = () => { const p = window.pizhyPrompt; window.pizhyPrompt = null; p?.prompt(); };
+    // Google's sign-in button. Nothing is loaded from Google before the welcome screen shows it.
+    window.pizhyGoogle = async (client_id, nonce, locale, place, onToken, onFail) => {
+      try {
+        if (!window.google?.accounts?.id) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s); });
+        google.accounts.id.initialize({ client_id, nonce, callback: r => onToken(r.credential), auto_select: false });
+        google.accounts.id.renderButton(place, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 320, locale });
+      } catch { onFail(); }
+    };
     addEventListener('flutter-first-frame', () => {
       document.getElementById('start')?.remove();
       // Flutter has two drawing engines: tell the offline copy which one this browser loaded

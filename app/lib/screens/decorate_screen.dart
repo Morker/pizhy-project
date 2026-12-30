@@ -8,6 +8,7 @@ import '../core/bits.dart';
 import '../core/look.dart';
 import '../core/room_items.dart';
 import '../data/app_state.dart';
+import 'account_box.dart';
 import 'arrange_screen.dart';
 
 /// Decorate and store in one: tapping an item shows it in the room at once, coins are used only on "Buy".
@@ -72,8 +73,8 @@ class _DecorateState extends State<DecorateScreen> {
     setState(() => _busy = true);
     try {
       await work(app);
-    } catch (_) {
-      if (mounted) say(context, app.t('saveBad'), good: false);
+    } catch (e) {
+      if (mounted) say(context, app.t(whyNot(e)), good: false);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

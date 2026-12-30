@@ -28,7 +28,7 @@ Every decision below is settled for v1; later sections give the detail.
 | Privacy | Location optional; precision chosen per catch (area name by default); bait and location hideable per catch |
 | Anti-cheat | Verified badge when an in-app camera photo matches the chosen fish, photo date + duplicate checks, AI check on gallery uploads and reported catches, user reports |
 | Money | Premium RM9.90/month or RM79/year; coins (bought or earned) for decorations |
-| Stack | Flutter + Flame + Firebase |
+| Stack | Flutter + Flame + our own server on PostgreSQL or Supabase (changed 2026-12-31) |
 | Play account | Personal (12-tester closed test required) |
 | First users | Malaysian fishing Facebook groups and TikTok creators |
 
@@ -251,24 +251,24 @@ The collection book is never limited on the free tier.
 
 ## Tech stack
 
-Flutter + Flame on the phone and Firebase behind it keep the server work small enough for one developer.
+Flutter + Flame on the phone and one small Node.js server on PostgreSQL behind it. **Changed 2026-12-31:** this replaces Firebase, which needs a bank card for photo storage and server code. The server runs on our own PostgreSQL or on Supabase.
 
 | Part | Choice | Why |
 | --- | --- | --- |
 | App framework | Flutter (Dart) | One codebase; iOS later without a rewrite |
 | Aquarium scene | Flame (Flutter 2D engine) | Sprites, swimming paths, tap detection, pan and zoom camera over the 9 m tank |
-| Sign-in | Firebase Auth with Google Sign-In | One tap; no passwords to secure |
-| Database | Cloud Firestore | Built-in offline sync for logging at the water |
-| Photo storage | Cloud Storage for Firebase | Original catch photos |
-| Server logic | Cloud Functions | AI calls, moderation, coin balance, report counting |
+| Sign-in | Google Sign-In, checked by our server | One tap; no passwords to secure |
+| Database | PostgreSQL (our own, or Supabase) | The app saves on the phone first and sends later |
+| Photo storage | Our server's disk, or Supabase Storage | Catch photos, at most 2000 px |
+| Server logic | Our Node.js server | AI calls, moderation, coin balance, report counting |
 | Fish sprites | Hand-drawn per species, shipped with the app | Same approved quality for every catch; work offline |
-| Species scan + photo screening | Vision AI API (e.g. Gemini via Firebase) | One call returns whether it matches the chosen fish, the likely species, "is it a fish?" and the safety result |
+| Species scan + photo screening | Vision AI API (e.g. Gemini, called by our server) | One call returns whether it matches the chosen fish, the likely species, "is it a fish?" and the safety result |
 | Fake-photo check | Reverse image search API (e.g. Google Cloud Vision web detection) | Gallery uploads and reported catches only |
 | Payments | Google Play Billing | Subscription + coin packs |
 | Notifications | Firebase Cloud Messaging |  |
 | Monitoring | Firebase Analytics + Crashlytics | Usage metrics and crash reports |
 
-**Rule: the server owns coins.** Coin balances, purchases and rewards are changed only by Cloud Functions, never by the app directly. Otherwise a modified app could give itself coins.
+**Rule: the server owns coins.** Coin balances, purchases and rewards are changed only by the server, never by the app directly. Otherwise a modified app could give itself coins.
 
 **Admin screen.** A hidden screen in the app, unlocked only for the owner's account, handles reported catches.
 
@@ -345,7 +345,7 @@ Firebase Analytics tracks all of these with no extra tools.
 | Item | Cost |
 | --- | --- |
 | Google Play developer registration | USD 25, one time |
-| Firebase (Auth, Firestore, Storage, Functions, FCM) | Within free quotas at this size; Cloud Functions need the pay-as-you-go plan |
+| Server and database | Our own server is already paid for; Supabase has a free plan, limits not checked |
 | Species scan + safety AI calls | A few ringgit a month at a few hundred photos |
 | Reverse image checks | Gallery uploads and reports only; likely within free monthly quota |
 | Pixel artist | One-off; quote after the species list is final |

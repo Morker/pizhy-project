@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_svg: ^2.6.0
+  http: ^1.7.0
   idb_shim: ^2.11.8
   image_picker: ^1.2.4
   material_ui: ^1.1.0

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
@@ -9,9 +10,12 @@ import '../core/fish.dart';
 import '../core/room_items.dart';
 import '../core/words.dart';
 import 'catch.dart';
+import 'cloud.dart';
 import 'progress.dart';
 import 'store.dart';
 import 'test_room.dart';
+
+part 'online.dart';
 
 /// A catch being logged. Only photo, fish and length are needed.
 class NewCatch {
@@ -25,8 +29,27 @@ class NewCatch {
 }
 
 class AppState extends ChangeNotifier {
-  AppState(this.store, {String phoneLanguage = 'en', this.now = DateTime.now, this.test = false}) : lang = phoneLanguage == 'ms' ? 1 : 0;
+  AppState(this.store, {String phoneLanguage = 'en', this.now = DateTime.now, this.test = false, this.cloud}) : lang = phoneLanguage == 'ms' ? 1 : 0;
   final Store store;
+
+  /// The server. Null in the test room, which is never saved online. See online.dart for everything about it.
+  final Cloud? cloud;
+  String? googleClient;
+  Session? _session;
+  String _user = '';
+  bool _young = false;
+  int _rev = 0, _wait = 15;
+  List<Map<String, Object?>> _queue = [];
+  Set<String> _photosUp = {};
+  final _asks = <String, Map<String, Object?>>{};
+  Future<void> _net = Future.value();
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   /// This is the test room, see test_room.dart.
   final bool test;
@@ -87,6 +110,7 @@ class AppState extends ChangeNotifier {
     if (s['progress'] case final p?) progress = Progress.fromJson(jsonDecode(p) as Map<String, dynamic>);
     if (test && s['progress'] == null) await _fillTest();
     _all = await store.catches();
+    _readOnline(s);
     // catches from before daily care existed: the care starts today
     if (_all.isNotEmpty && progress.startDay == null) await _change((p) => p.startDay = today);
     notifyListeners();
@@ -127,21 +151,26 @@ class AppState extends ChangeNotifier {
   Future<void> setPlaceSee(SeePlace v) async {
     placeSee = v;
     notifyListeners();
-    await store.setSetting('place_see', v.name);
+    await _change((_) {}, settings: {'place_see': v.name}, act: () => _act('settings', {'placeSee': v.name}));
   }
 
   // ---------- coins, care and prizes ----------
   Future<void> _last = Future.value();
 
   /// One change at a time, on a copy: when saving fails, nothing has changed. [look] and [changed] are saved with it.
-  Future<T> _change<T>(T Function(Progress p) work, {RoomLook Function()? look, List<Catch> Function()? changed, Map<String, Uint8List> photos = const {}}) {
+  Future<T> _change<T>(T Function(Progress p) work, {RoomLook Function()? look, List<Catch> Function()? changed, Catch? gone, Map<String, Uint8List> photos = const {}, Map<String, String> settings = const {}, Map<String, Object?> Function()? act}) {
     final done = _last.then((_) async {
       final p = Progress.fromJson(progress.toJson()), r = work(p), l = look?.call(), c = changed?.call() ?? const <Catch>[];
-      await store.save(c, photos: photos, settings: {'progress': jsonEncode(p.toJson()), if (l != null) 'look': jsonEncode(l.toJson())});
+      final q = [..._queue, if (signedIn && act != null) act()], up = signedIn && photos.isNotEmpty ? {..._photosUp, c.first.id} : _photosUp;
+      await store.save(c, gone: [?gone], photos: photos, settings: {...settings, 'progress': jsonEncode(p.toJson()), if (l != null) 'look': jsonEncode(l.toJson()), if (signedIn) ...{'queue': jsonEncode(q), 'photos_up': jsonEncode([...up])}});
+      _queue = q;
+      _photosUp = up;
       progress = p;
       if (l != null) this.look = l;
       _keep(c);
+      if (gone != null) _drop([gone]);
       notifyListeners();
+      if (act != null) soon();
       return r;
     });
     _last = done.then((_) {}, onError: (_) {});
@@ -155,10 +184,10 @@ class AppState extends ChangeNotifier {
         if (v.has(g, i.id) && !p.owns(i)) throw StateError('${i.key} is not owned');
       }
     }
-  }, look: () => v);
+  }, look: () => v, act: () => _act('look', {'look': v.toJson()}));
 
   /// Pays for [items] and shows [v], together.
-  Future<void> buy(List<RoomItem> items, RoomLook v) => _change((p) {
+  Future<void> buy(List<RoomItem> items, RoomLook v) => signedIn ? _ask('buy', {'items': [for (final i in items) i.key], 'look': v.toJson()}) : _change((p) {
     final sum = items.fold(0, (s, i) => s + i.price);
     if (items.isEmpty || items.any((i) => i.price <= 0 || i.premium || i.prize || p.owns(i))) throw StateError('Not for sale');
     if (sum > p.coins) throw StateError('Not enough coins');
@@ -186,7 +215,7 @@ class AppState extends ChangeNotifier {
         ..coins += Rules.feedCoins;
       final t = p.finishDay(today);
       return (coins: Rules.feedCoins, tokens: t, streak: p.streakNow(today));
-    });
+    }, act: () => _act('feed'));
   }
 
   Future<CareGain> clean() async {
@@ -195,20 +224,20 @@ class AppState extends ChangeNotifier {
       p.cleanDay = today;
       final t = p.finishDay(today);
       return (coins: 0, tokens: t, streak: p.streakNow(today));
-    });
+    }, act: () => _act('clean'));
   }
 
   static final _chance = Random.secure();
 
   /// Uses one token. Token and capsule are saved, so leaving halfway loses nothing.
-  Future<void> putToken() => _change((p) {
+  Future<void> putToken() => signedIn ? _ask('token') : _change((p) {
     if (p.capsule != Capsule.none || p.tokens < 1 || machineEmpty) throw StateError('No token can go in');
     p
       ..tokens -= 1
       ..capsule = Capsule.tokenIn;
   });
 
-  Future<RoomItem> turnHandle() => _change((p) {
+  Future<RoomItem> turnHandle() async => signedIn ? prizeById((await _ask('turn'))['prize'] as String)! : await _change((p) {
     if (p.capsule != Capsule.tokenIn) throw StateError('No token in the machine');
     final i = p.draw(_chance.nextDouble(), _chance.nextDouble());
     p
@@ -219,7 +248,13 @@ class AppState extends ChangeNotifier {
   });
 
   /// Opens the capsule. [repeat] is true when the user already had this prize.
-  Future<({RoomItem prize, bool repeat})> openCapsule() => _change((p) {
+  Future<({RoomItem prize, bool repeat})> openCapsule() async {
+    if (!signedIn) return _openHere();
+    final r = await _ask('open');
+    return (prize: prizeById(r['prize'] as String)!, repeat: r['repeat'] as bool);
+  }
+
+  Future<({RoomItem prize, bool repeat})> _openHere() => _change((p) {
     if (p.capsule != Capsule.out) throw StateError('No capsule');
     final i = prizeById(p.capsulePrize)!, again = !p.won.add(i.id);
     if (again) p.repeats++;
@@ -229,7 +264,7 @@ class AppState extends ChangeNotifier {
     return (prize: i, repeat: again);
   });
 
-  Future<void> swapRepeats(RoomItem i) => _change((p) {
+  Future<void> swapRepeats(RoomItem i) => signedIn ? _ask('swap', {'prize': i.id}) : _change((p) {
     final n = Rules.swap[i.level]!;
     if (p.repeats < n || !p.won.add(i.id)) throw StateError('Cannot swap');
     p.repeats -= n;
@@ -250,7 +285,7 @@ class AppState extends ChangeNotifier {
       final l = [for (final b in badges) if (b.reached && p.badges.add(b.id)) b];
       p.coins += l.fold(0, (s, b) => s + b.coins);
       return l;
-    });
+    }, act: () => _act('badges'));
     newBadges.addAll(told.map((b) => b.id));
     return told;
   }
@@ -283,6 +318,7 @@ class AppState extends ChangeNotifier {
       see: placeSee,
       fate: releaseFirst.contains(n.fish) ? 'released' : '',
     );
+    final rows = [c, if (moveOut != null) byId(moveOut.id)!.copyWith(inTank: false)];
     lastCoins = await _change((p) {
       p.startDay ??= today;
       if (p.catchDay != today) {
@@ -295,7 +331,7 @@ class AppState extends ChangeNotifier {
         ..catchesPaid += 1
         ..coins += Rules.catchCoins;
       return Rules.catchCoins;
-    }, changed: () => [c, if (moveOut != null) byId(moveOut.id)!.copyWith(inTank: false)], photos: {photo: n.photo});
+    }, changed: () => rows, photos: {photo: n.photo}, act: () => _act('catch', Online._rows(rows)));
     return c;
   }
 
@@ -314,17 +350,15 @@ class AppState extends ChangeNotifier {
     return _save([byId(c.id)!.copyWith(inTank: true, tankPlace: _nextPlace), if (moveOut != null) byId(moveOut.id)!.copyWith(inTank: false)]);
   }
 
-  Future<void> delete(Catch c) async {
-    await store.delete(c);
-    _all = [..._all]..removeWhere((x) => x.id == c.id);
-    notifyListeners();
-  }
+  Future<void> delete(Catch c) => _change((_) {}, gone: c, act: () => _act('delete', {'catch': c.id}));
 
   /// The database first, the screen after: what is shown is always what is saved.
-  Future<void> _save(List<Catch> changed) async {
-    await store.save(changed);
-    _keep(changed);
-    notifyListeners();
+  Future<void> _save(List<Catch> changed) => _change((_) {}, changed: () => changed, act: () => _act('catch', Online._rows(changed)));
+
+  void _drop(List<Catch> gone) {
+    if (gone.isEmpty) return;
+    final ids = {for (final c in gone) c.id};
+    _all = [..._all]..removeWhere((c) => ids.contains(c.id));
   }
 
   void _keep(List<Catch> changed) {

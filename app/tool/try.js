@@ -1,5 +1,5 @@
 // Drives the built web app in real Chrome with a pretend camera. Used by try_web.js and try_stage2.js.
-module.exports = (port, folder, steps, start = '') => {
+module.exports = (port, folder, steps, start = '', first = /^(Room|Bilik)$/) => {
 const { spawn, execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const shots = process.argv[2] || path.join(os.tmpdir(), folder), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'pizhy-try-')), URL0 = `http://localhost:${port}/`;
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -20,7 +20,7 @@ async function open() {
   const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(p => p.type === 'page'); ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { const [ok, no] = wait.get(d.id); wait.delete(d.id); d.error ? no(Error(d.error.message)) : ok(d.result) } else if (d.method === 'Page.fileChooserOpened') send('DOM.setFileInputFiles', { files: [gal], backendNodeId: d.params.backendNodeId }); else if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description || 'error'); else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errors.push(d.params.args.map(a => a.value || a.description).join(' ')) };
   await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: +process.env.SCALE || 2, mobile: true }); if (start) await send('Page.addScriptToEvaluateOnNewDocument', { source: start }); await send('Page.navigate', { url: URL0 });
-  await until(/^(Room|Bilik)$/, 200); }
+  await until(first, 200); }
 async function close() { await send('Browser.close').catch(() => {}); await new Promise(r => proc.exitCode !== null ? r() : proc.on('exit', r)); await sleep(500) }
 // Flutter's screen-reader layer says what is on screen and where
 const all = () => js(`(() => { document.querySelector('flt-semantics-placeholder')?.click(); return [...document.querySelectorAll('flt-semantics-host *')].map(e => { const r = e.getBoundingClientRect(); return { t: (e.getAttribute('aria-label') || (e.children.length ? '' : e.textContent) || '').trim(), role: e.getAttribute('role') || e.tagName, x: r.x + r.width / 2, y: r.y + r.height / 2, a: r.width * r.height } }).filter(e => e.a) })()`);

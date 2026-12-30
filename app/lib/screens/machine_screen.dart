@@ -10,6 +10,7 @@ import '../core/look.dart';
 import '../core/room_items.dart';
 import '../data/app_state.dart';
 import '../data/progress.dart';
+import 'account_box.dart';
 import 'arrange_screen.dart';
 import 'care.dart';
 
@@ -87,8 +88,12 @@ class _MachineState extends State<MachineScreen> with SingleTickerProviderStateM
     final app = App.read(context);
     try {
       await job(app);
-    } catch (_) {
-      if (mounted) say(context, app.t('saveBad'), good: false);
+    } catch (e) {
+      if (mounted) {
+        _turned = 0;
+        _rest();
+        say(context, app.t(whyNot(e)), good: false);
+      }
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -365,8 +370,8 @@ Future<String?> showPrize(BuildContext context, RoomItem i, {bool repeat = false
       Btn(app.t('gSwapGo'), onTap: () async {
         try {
           await app.swapRepeats(i);
-        } catch (_) {
-          if (c.mounted) say(c, app.t('saveBad'), good: false);
+        } catch (e) {
+          if (c.mounted) say(c, app.t(whyNot(e)), good: false);
         }
       }),
     if (again) Btn(app.t('gAgain'), kind: repeat ? Kind.main : Kind.soft, onTap: () => Navigator.pop(c, 'again')),

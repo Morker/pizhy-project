@@ -173,7 +173,7 @@ Future<void> coinSheet(BuildContext context, {int need = 0}) => openPanel(contex
     way('e1', Rules.catchCoins, app.t('dayMax', {'n': Rules.catchesADay})),
     way('e3', Rules.feedCoins),
     const SizedBox(height: 12),
-    Text(app.t('coinHere'), style: type(15.5, color: C.muted, height: 1.35)),
+    if (!app.signedIn) Text(app.t('coinHere'), style: type(15.5, color: C.muted, height: 1.35)),
     const SizedBox(height: 16),
     Btn(app.t('close'), kind: Kind.soft, onTap: () => Navigator.pop(c)),
   ];

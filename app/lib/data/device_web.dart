@@ -1,6 +1,7 @@
 import 'dart:js_interop';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:idb_shim/idb_browser.dart';
 import 'package:web/web.dart' as web;
 
@@ -42,6 +43,23 @@ external bool? get _standalone;
 external JSObject? get _prompt;
 @JS('pizhyInstall')
 external void _install();
+
+@JS('pizhyGoogle')
+external void _google(JSString client, JSString nonce, JSString lang, web.Element place, JSFunction onToken, JSFunction onFail);
+
+/// Google's own sign-in button. index.html loads it only when it is needed.
+Widget googleButton({Key? key, required String client, required String nonce, required String lang, required void Function(String token) onToken, required void Function() onFail}) => SizedBox(
+  key: key,
+  width: 320,
+  height: 44,
+  child: HtmlElementView.fromTagName(
+    tagName: 'div',
+    onElementCreated: (e) => _google(client.toJS, nonce.toJS, lang.toJS, e as web.Element, ((JSString t) => onToken(t.toDart)).toJS, onFail.toJS),
+  ),
+);
+
+/// Calls [f] when the phone has a connection again.
+void whenOnline(void Function() f) => web.window.addEventListener('online', ((web.Event _) => f()).toJS);
 
 enum Shared { done, cancelled, noMenu }
 

@@ -1,0 +1,655 @@
+{
+ "rules": {
+  "catchCoins": 20,
+  "catchesADay": 5,
+  "feedCoins": 5,
+  "daily": 1,
+  "weekly": 2,
+  "waits": 3,
+  "sure": 15,
+  "chance": {
+   "common": 60,
+   "rare": 28,
+   "epic": 10,
+   "legend": 2
+  },
+  "swap": {
+   "common": 3,
+   "rare": 5,
+   "epic": 10,
+   "legend": 20
+  },
+  "maxCm": 600,
+  "freeFish": 10
+ },
+ "levels": [
+  "common",
+  "rare",
+  "epic",
+  "legend"
+ ],
+ "items": [
+  {
+   "group": "tank",
+   "id": "standard",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "tank",
+   "id": "bowl",
+   "price": 250,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "tank",
+   "id": "cube",
+   "price": 350,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "tank",
+   "id": "long",
+   "price": 450,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "tank",
+   "id": "bow",
+   "price": 600,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "tank",
+   "id": "arch",
+   "price": 0,
+   "premium": true,
+   "level": null
+  },
+  {
+   "group": "stand",
+   "id": "table",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "stand",
+   "id": "rack",
+   "price": 120,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "stand",
+   "id": "drums",
+   "price": 220,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "stand",
+   "id": "cabinet",
+   "price": 350,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "stand",
+   "id": "marble",
+   "price": 450,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "stand",
+   "id": "perahu",
+   "price": 700,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "light",
+   "id": "soft",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "light",
+   "id": "blue",
+   "price": 120,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "light",
+   "id": "sunset",
+   "price": 150,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "light",
+   "id": "moon",
+   "price": 150,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "light",
+   "id": "pink",
+   "price": 180,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "light",
+   "id": "aurora",
+   "price": 0,
+   "premium": true,
+   "level": null
+  },
+  {
+   "group": "inside",
+   "id": "weed",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "inside",
+   "id": "rock",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "inside",
+   "id": "pinkcoral",
+   "price": 100,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "inside",
+   "id": "orangecoral",
+   "price": 100,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "inside",
+   "id": "sampan",
+   "price": 300,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "inside",
+   "id": "house",
+   "price": 600,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "inside",
+   "id": "marbles",
+   "price": 0,
+   "premium": false,
+   "level": "common"
+  },
+  {
+   "group": "inside",
+   "id": "conch",
+   "price": 0,
+   "premium": false,
+   "level": "common"
+  },
+  {
+   "group": "inside",
+   "id": "tempayan",
+   "price": 0,
+   "premium": false,
+   "level": "common"
+  },
+  {
+   "group": "inside",
+   "id": "anchor",
+   "price": 0,
+   "premium": false,
+   "level": "rare"
+  },
+  {
+   "group": "inside",
+   "id": "congkak",
+   "price": 0,
+   "premium": false,
+   "level": "rare"
+  },
+  {
+   "group": "inside",
+   "id": "phonebox",
+   "price": 0,
+   "premium": false,
+   "level": "epic"
+  },
+  {
+   "group": "inside",
+   "id": "lighthouse",
+   "price": 0,
+   "premium": false,
+   "level": "legend"
+  },
+  {
+   "group": "wall",
+   "id": "paint",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "wall",
+   "id": "brick",
+   "price": 400,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "wall",
+   "id": "plank",
+   "price": 450,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "wall",
+   "id": "bamboo",
+   "price": 500,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "wall",
+   "id": "kopitiam",
+   "price": 600,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "wall",
+   "id": "batik",
+   "price": 700,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "wall",
+   "id": "kelong",
+   "price": 0,
+   "premium": true,
+   "level": null
+  },
+  {
+   "group": "wall",
+   "id": "fireflies",
+   "price": 0,
+   "premium": false,
+   "level": "legend"
+  },
+  {
+   "group": "floor",
+   "id": "cement",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "floor",
+   "id": "board",
+   "price": 400,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "floor",
+   "id": "terrazzo",
+   "price": 450,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "floor",
+   "id": "deck",
+   "price": 450,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "floor",
+   "id": "peranakan",
+   "price": 600,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "window",
+   "id": "",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "window",
+   "id": "night",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "window",
+   "id": "sea",
+   "price": 150,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "window",
+   "id": "sawah",
+   "price": 150,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "window",
+   "id": "city",
+   "price": 200,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "window",
+   "id": "rain",
+   "price": 0,
+   "premium": false,
+   "level": "epic"
+  },
+  {
+   "group": "picture",
+   "id": "",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "picture",
+   "id": "calendar",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "picture",
+   "id": "clock",
+   "price": 80,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "picture",
+   "id": "photo",
+   "price": 100,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "picture",
+   "id": "wau",
+   "price": 150,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "picture",
+   "id": "floats",
+   "price": 0,
+   "premium": false,
+   "level": "rare"
+  },
+  {
+   "group": "lamp",
+   "id": "",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "lamp",
+   "id": "floorlamp",
+   "price": 100,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "lamp",
+   "id": "pelita",
+   "price": 120,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "lamp",
+   "id": "rattan",
+   "price": 150,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "lamp",
+   "id": "lantern",
+   "price": 0,
+   "premium": false,
+   "level": "rare"
+  },
+  {
+   "group": "lamp",
+   "id": "traffic",
+   "price": 0,
+   "premium": false,
+   "level": "epic"
+  },
+  {
+   "group": "corner",
+   "id": "",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "corner",
+   "id": "snake",
+   "price": 60,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "corner",
+   "id": "cooler",
+   "price": 80,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "corner",
+   "id": "monstera",
+   "price": 100,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "corner",
+   "id": "rods",
+   "price": 150,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "corner",
+   "id": "gacha",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "corner",
+   "id": "stool",
+   "price": 0,
+   "premium": false,
+   "level": "common"
+  },
+  {
+   "group": "corner",
+   "id": "fan",
+   "price": 0,
+   "premium": false,
+   "level": "rare"
+  },
+  {
+   "group": "corner",
+   "id": "arcade",
+   "price": 0,
+   "premium": false,
+   "level": "epic"
+  },
+  {
+   "group": "rug",
+   "id": "",
+   "price": 0,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "rug",
+   "id": "round",
+   "price": 80,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "rug",
+   "id": "mengkuang",
+   "price": 100,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "rug",
+   "id": "batikrug",
+   "price": 150,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "rug",
+   "id": "dam",
+   "price": 0,
+   "premium": false,
+   "level": "common"
+  }
+ ],
+ "fish": {
+  "siakap": "b",
+  "siakap_merah": "b",
+  "peacock_bass": "f",
+  "toman": "f",
+  "alu_alu": "s",
+  "arapaima": "f",
+  "aya": "s",
+  "baung": "f",
+  "bawal_air_tawar": "f",
+  "bawal": "s",
+  "belida": "f",
+  "bulan_bulan": "b",
+  "cupak": "s",
+  "duri": "b",
+  "gelama": "b",
+  "haruan": "f",
+  "ikan_merah": "s",
+  "jelawat": "f",
+  "jenahak": "b",
+  "kalui": "f",
+  "kelah": "f",
+  "keli": "f",
+  "kembung": "s",
+  "kerapu": "bs",
+  "kerisi": "s",
+  "ketambak": "s",
+  "kitang": "b",
+  "kurau": "s",
+  "lampam_jawa": "f",
+  "lampam_sungai": "f",
+  "layaran": "s",
+  "pari": "s",
+  "patin": "f",
+  "puyu": "f",
+  "red_tail_catfish": "f",
+  "sebarau": "f",
+  "selar": "s",
+  "sembilang": "b",
+  "senangin": "b",
+  "talang": "s",
+  "tenggiri": "s",
+  "tengas": "f",
+  "tilapia": "f",
+  "tongkol": "s",
+  "yu": "s"
+ },
+ "releaseFirst": [
+  "kelah"
+ ],
+ "badges": {
+  "first": {
+   "need": 1,
+   "coins": 20
+  },
+  "toman": {
+   "need": 1,
+   "coins": 30
+  },
+  "n10": {
+   "need": 10,
+   "coins": 50
+  },
+  "free5": {
+   "need": 5,
+   "coins": 50
+  },
+  "cm80": {
+   "need": 80,
+   "coins": 50
+  },
+  "kinds5": {
+   "need": 5,
+   "coins": 50
+  },
+  "n25": {
+   "need": 25,
+   "coins": 100
+  },
+  "sea10": {
+   "need": 10,
+   "coins": 150
+  }
+ },
+ "see": [
+  "nobody",
+  "state",
+  "area",
+  "exact"
+ ]
+}

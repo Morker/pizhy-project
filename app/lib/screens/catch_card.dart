@@ -30,7 +30,7 @@ class CatchPhoto extends StatefulWidget {
 }
 
 class _CatchPhotoState extends State<CatchPhoto> {
-  late final _photo = App.read(context).store.photo(widget.c.photo);
+  late final _photo = App.read(context).photoOf(widget.c);
   @override
   Widget build(BuildContext context) {
     final app = App.of(context);

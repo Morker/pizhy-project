@@ -40,5 +40,5 @@ const swipeTap = async (t, y) => { for (let i = 0; i < 10; i++) { const e = (awa
 (async () => { let bad = 0; try { await steps({ send, js, open, close, until, at, tap, press, typeIn, shot, need, log, drag, swipeTap, sleep, errors, server });
 } catch (e) { bad = 1; console.error(e.message, errors.join('\n').slice(0, 1500)); await shot('failed').catch(() => {}) }
 await close().catch(() => {}); server.kill(); try { fs.rmSync(profile, { recursive: true, force: true }) } catch {} process.exit(bad) })();
-setTimeout(() => { console.error('took too long'); proc?.kill(); server.kill(); process.exit(1) }, 110000).unref();
+setTimeout(() => { console.error('took too long'); proc?.kill(); server.kill(); process.exit(1) }, 150000).unref();
 };

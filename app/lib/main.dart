@@ -88,6 +88,7 @@ class _PizhyState extends State<PizhyApp> with WidgetsBindingObserver {
           ..lang = _own!.lang
           ..onSwitch = _switch;
       }
+      if (test) await _test!.testGreen();
       if (mounted) setState(() => _state = test ? _test : _own);
     } catch (e, at) {
       FlutterError.reportError(FlutterErrorDetails(exception: e, stack: at));

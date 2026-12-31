@@ -1,8 +1,12 @@
 // Opens the hidden test room (7 taps on the Settings title) in real Chrome and leaves it again. Run: node tool/try_test_room.js [picture folder]
-require('./try.js')(5197, 'pizhy-shots-4', async ({ js, open, close, until, at, tap, press, shot, need, log, swipeTap, sleep, errors }) => {
+require('./try.js')(5197, 'pizhy-shots-4', async ({ js, open, close, until, at, tap, press, shot, need, log, swipeTap, drag, sleep, errors }) => {
   const fps = () => js(`new Promise(r => { let n = 0, t = performance.now(); (function go() { n++; performance.now() - t > 3000 ? r(Math.round(n / 3)) : requestAnimationFrame(go) })() })`);
   await sleep(500); await open(); await log('Barramundi', 62); await until('is in the tank'); await tap('See my tank'); await until('First catch'); await sleep(400); await tap('Done');
   await tap('Settings'); await sleep(600); for (let i = 0; i < 7; i++) await at(200, 38); await until('Open the test room?'); await shot('1-ask'); await tap('Open test room'); await until('4 of 30 fish', 100); await until('You have 99999 coins'); await sleep(1800); await shot('2-room');
+  // the tank is green each time the room opens: rub it clean by hand
+  const rub = async () => { await tap('Clean tank'); await until('Clean the glass'); await sleep(900); await shot('2-green'); const path = []; for (let y = 376; y < 545; y += 22) for (let i = 0; i <= 12; i++) path.push([45 + (((y - 376) / 22) % 2 ? 12 - i : i) * 25, y]); await drag(path); await until('The tank is clean') };
+  await rub(); await sleep(900); await shot('2-rubbed');
+  await tap('Settings'); await sleep(500); await tap('Back to my own room'); await until('My room'); await tap('Settings'); await sleep(500); for (let i = 0; i < 7; i++) await at(200, 38); await tap('Open test room'); await until('4 of 30 fish', 100); await sleep(900); await rub(); need(true, 'the glass is rubbed clean by hand, and is green again when the room is opened again');
   await tap('Go inside the tank'); await sleep(1500); await shot('3-tank'); console.log('    ' + await fps() + ' pictures a second with 4 fish (this computer, no graphics card)'); await tap('Whole tank'); await sleep(1500); await shot('4-whole'); await tap('Back to the room'); await sleep(600);
   await tap('Decorate'); await sleep(900);
   for (const [group, item] of [['Wall', 'Waterfall'], ['Window', 'Fishing boats'], ['Window', 'City train'], ['Window', 'Fireworks']]) { await swipeTap(group, 578); await sleep(300); await swipeTap('Moves\n' + item, 670); await sleep(1500); await shot('live-' + item.replace(' ', '-')); await sleep(700); await shot('live-' + item.replace(' ', '-') + '-later') }

@@ -70,4 +70,14 @@ void main() {
     expect((t.look.tank, t.look.wall, t.look.window, '${t.look.inside}', t.maxFish), ('standard', 'paint', '', '[weed]', 10));
     expect(t.premiumDue, false, reason: 'the gifts are not offered again');
   });
+
+  test('only the test room can be made green', () async {
+    final own = AppState(await Store.open(newIdbFactoryMemory())), t = AppState(await Store.open(newIdbFactoryMemory()), test: true);
+    await own.load();
+    expect(own.testGreen, throwsStateError);
+    t.progress = Progress()..startDay = t.today;
+    expect(t.progress.dirt(t.today), 0);
+    await t.testGreen();
+    expect(t.progress.dirt(t.today), 3);
+  });
 }

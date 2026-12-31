@@ -243,6 +243,12 @@ class AppState extends ChangeNotifier {
     return (coins: r['coins'] as int, items: [for (final k in r['items'] as List) ?itemByKey(k as String)]);
   }
 
+  /// The tank of the test room is as green as it gets each time the room opens, so cleaning can be tried at any time.
+  Future<void> testGreen() {
+    if (!test) throw StateError('Only in the test room');
+    return _change((p) => p.cleanDay = today - 3);
+  }
+
   /// The test room can switch Premium on and off.
   Future<void> testPremium(bool on) {
     if (!test) throw StateError('Only in the test room');

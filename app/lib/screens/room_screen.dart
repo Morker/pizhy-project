@@ -167,6 +167,7 @@ class RoomState extends State<RoomView> with SingleTickerProviderStateMixin {
     super.didChangeDependencies();
     final app = App.of(context), wide = isWide(context), look = '${app.look.toJson()} $wide', list = [for (final c in app.tank) (c.id, c.fish, c.cm)], fish = '$list ${app.look.tank}';
     _game.pixelRatio = MediaQuery.devicePixelRatioOf(context);
+    _game.still = MediaQuery.disableAnimationsOf(context);
     _game.paleTo = app.pale * 1.0;
     if (fish != _fish) {
       _fish = fish;
@@ -329,7 +330,7 @@ class RoomState extends State<RoomView> with SingleTickerProviderStateMixin {
       _game.film = null;
       _stopClean();
       say(context, app.t('gCleaned'));
-      tellDay(context, (coins: g.coins as int, tokens: g.tokens as int, streak: g.streak as int), const Duration(milliseconds: 1500));
+      tellDay(context, (tokens: g.tokens as int, streak: g.streak as int), const Duration(milliseconds: 1500));
     } catch (_) {
       if (!mounted) return;
       _stopClean();

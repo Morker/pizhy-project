@@ -1,7 +1,7 @@
 /* Pizhy badges: one medal per badge. The level sets the colour and the shape, the badge sets the drawing.
    badgeArt(id, locked) gives an svg. Locked medals are plain navy. Yellow is only on the measuring board. */
 (() => {
-  const LEVEL = { first: 'common', toman: 'common', n10: 'common', free5: 'rare', kinds5: 'rare', cm80: 'rare', n25: 'epic', sea10: 'legend' };
+  const LEVEL = { first: 'common', toman: 'common', n10: 'common', free5: 'rare', kinds5: 'rare', cm80: 'rare', n25: 'epic', sea10: 'legend', days7: 'common', days30: 'epic', days100: 'legend' };
   /* light, middle and dark metal, then the face */
   const METAL = { common: ['#eaf2f7', '#9fb4c4', '#55697a', '#30475a'], rare: ['#c4deff', '#4a90f5', '#1b4c9e', '#12387a'], epic: ['#e9dbff', '#a06bf5', '#54299e', '#3d1c78'], legend: ['#ffe2c9', '#ff8a3d', '#ad3f0e', '#74230a'], locked: ['#48708f', '#2c506e', '#1a374f', '#0b2239'] };
   const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
@@ -18,7 +18,10 @@
   const fish = (x, y, s, turn, c) => `<path transform="translate(${x} ${y}) rotate(${turn}) scale(${s}) translate(-10 -10)" d="M4.600 7.600 7.400 9.600C9 7.600 12.600 7 15.400 10 12.600 13 9 12.400 7.400 10.400L4.600 12.400 5.400 10Z" fill="${c}"/>`;
   const wave = (y, c, x = 38, n = 4) => `<path d="M${x} ${y}q5.500-6 11 0${'t11 0'.repeat(n - 1)}" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round"/>`;
   const num = (t, y, size, c) => `<text x="60" y="${y}" font-size="${size}" font-weight="800" text-anchor="middle" fill="${c}">${t}</text>`;
+  /* a flame with the number of days */
+  const days = (n, m) => `<path d="M61 21c3 12 24 21 24 44a25 25 0 0 1-50 0c0-11 6-17 10-24 2 5 4 7 7 8 1-11 3-20 9-28Z" fill="${m[1]}"/><path d="M60 48c3 7 16 11 16 23a16 16 0 0 1-32 0c0-11 13-15 16-23Z" fill="${m[3]}"/>${num(n, n > 99 ? 79 : 80, n > 99 ? 17 : 22, m[0])}`;
   const DRAW = {
+    days7: m => days(7, m), days30: m => days(30, m), days100: m => days(100, m),
     /* a hook */
     first: m => `<g fill="none" stroke="${m[0]}" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"><circle cx="72" cy="35" r="5.500" stroke-width="5"/><path d="M72 42V69a14.500 14.500 0 0 1-29 0V57l10 9"/></g>`,
     /* the toman itself, from the approved art */

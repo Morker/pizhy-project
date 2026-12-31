@@ -6,12 +6,13 @@ import '../core/bits.dart';
 import '../core/look.dart';
 import '../data/app_state.dart';
 import '../data/progress.dart';
+import 'badges.dart';
 import 'machine_screen.dart';
 
 String daysText(AppState app, int n) => n == 1 ? app.t('gDay1') : app.t('gDays', {'n': n});
 String tokensText(AppState app, int n) => n == 1 ? '1 token' : app.t('gTok', {'n': n});
 
-/// Drops food and, once a day, gives the coins. Works from the room and from inside the tank.
+/// Drops food and, once a day, does the feeding job. Works from the room and from inside the tank.
 Future<void> feedFish(BuildContext context, VoidCallback drop) async {
   drop();
   final app = App.read(context);
@@ -23,8 +24,8 @@ Future<void> feedFish(BuildContext context, VoidCallback drop) async {
     if (context.mounted) say(context, app.t('saveBad'), good: false);
     return;
   }
-  if (!context.mounted || g.coins == 0) return;
-  say(context, '${app.t('fed')}. ${app.t('coinsGot', {'n': g.coins})}');
+  if (!context.mounted) return;
+  say(context, '${app.t('fed')}.');
   tellDay(context, g, const Duration(milliseconds: 2200));
 }
 
@@ -34,6 +35,7 @@ void tellDay(BuildContext context, CareGain g, Duration wait) {
   Timer(wait, () {
     if (!context.mounted) return;
     final app = App.read(context);
+    if (g.tokens > Rules.daily && g.streak == 7 && app.newBadges.contains('days7')) return; // the badge tells it
     if (g.tokens > Rules.daily) {
       _fullWeek(context, g);
     } else {
@@ -65,6 +67,7 @@ Future<void> _fullWeek(BuildContext context, CareGain g) => openPanel(context, (
 /// Today's jobs, the week and how the streak works. [onClean] and [onFeed] start the job.
 Future<void> careSheet(BuildContext context, {VoidCallback? onClean, VoidCallback? onFeed, bool machine = true}) => openPanel(context, (c) {
   final app = App.of(c), p = app.progress, n = app.streak, done = p.careDone(app.today), clean = app.cleanDue, feed = app.feedDue;
+  final badge = app.badges.where((b) => b.care && !p.badges.contains(b.id)).firstOrNull;
   final in7 = n % 7 != 0 ? n % 7 : (n > 0 && done ? 7 : 0), none = app.tank.isEmpty;
   Widget job(String icon, String word, bool due, String go, VoidCallback? onTap) => Container(
     constraints: const BoxConstraints(minHeight: 58),
@@ -120,6 +123,18 @@ Future<void> careSheet(BuildContext context, {VoidCallback? onClean, VoidCallbac
     job('feed', 'gJobFeed', feed, 'gGoFeed', onFeed),
     const SizedBox(height: 14),
     Gain(icon: const Token(), text: done ? app.t('gGot') : app.t('gEarn', {'n': Rules.daily}), note: app.t('gHave', {'n': p.tokens})),
+    if (badge != null) ...[
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Medal(badge.id, 46, off: true),
+          const SizedBox(width: 12),
+          Expanded(child: Text(app.t('gBadge', {'b': badge.name(app.lang)}), style: type(17, weight: 600))),
+          const SizedBox(width: 8),
+          Text(farText(app, badge), style: type(16, color: C.muted)),
+        ],
+      ),
+    ],
     const SizedBox(height: 12),
     Text(app.t('gKind', {'n': Rules.waits}), style: type(16, color: C.muted, height: 1.35)),
     const SizedBox(height: 16),

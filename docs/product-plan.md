@@ -220,6 +220,7 @@ Pizhy earns from a premium subscription and from coins spent on decorations; the
 **Premium: RM9.90/month or RM79/year.**
 
 - More fish on display: 30 instead of 10
+- Seasonal items: new room items for each season, only for Premium (decided 2026-12-31; which seasons and items is still open)
 - Themed tanks: river, mangrove, reef
 - Animated extras: blinking eyes, fin flutter, special swimming styles
 - Catch stats: best bait, best spots, personal records
@@ -241,11 +242,14 @@ The collection book is never limited on the free tier.
 | --- | --- | --- |
 | Log a catch | +20 | 5 catches a day |
 | Verified catch (in-app camera, scan matches) | +10 bonus | Same 5 a day |
-| Daily login / feeding your fish | +5 | Once a day |
 | Likes received | +1 each | 20 coins a day |
 | Feeding a friend's fish | +1 (both sides) | Daily limit |
 | Badge earned | Varies | Once per badge |
 | Premium monthly bonus | +300 | Monthly |
+
+**Changed 2026-12-31: cleaning and feeding give no coins.** Doing both on a day gives a capsule token, and 7, 30 and 100 days in a row give a badge. Tokens can never be bought.
+
+**Moving items** are the big things to save coins for: Fishing boats 1,200, City train 1,500 and Fireworks 2,000 for the window, and the Waterfall wall for 3,000.
 
 **Store at launch.** About 20 free starter decorations and 30 paid ones. Small items cost about 50–150 coins; backgrounds about 400–800. Malaysian themes lead the catalogue: sampan, kelong, kampung house, kolam pancing. A rare "shiny" fish effect (golden outline, sparkle) is a store item, not a premium perk.
 

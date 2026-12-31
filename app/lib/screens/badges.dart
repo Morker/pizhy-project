@@ -15,7 +15,7 @@ class Medal extends StatelessWidget {
   Widget build(BuildContext context) => Image.asset('assets/art/medal_$id${off ? '_off' : ''}.png', width: size, height: size, filterQuality: FilterQuality.medium, gaplessPlayback: true, excludeFromSemantics: true);
 }
 
-String _far(AppState app, BadgeState b) => '${app.t('ofN', {'n': b.have > b.need ? b.need : b.have, 'm': b.need})}${b.unit}';
+String farText(AppState app, BadgeState b) => '${app.t('ofN', {'n': b.have > b.need ? b.need : b.have, 'm': b.need})}${b.unit}';
 
 class _Line extends StatelessWidget {
   const _Line(this.b);
@@ -78,15 +78,12 @@ class BadgeList extends StatelessWidget {
                         children: [
                           Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [Text(b.name(app.lang), style: type(18, weight: 700, height: 1.2)), if (fresh(b)) const _New()]),
                           const SizedBox(height: 2),
-                          Wrap(spacing: 10, children: [LevelWord(b.level, size: 16), if (got(b)) const _Earned() else Text(_far(app, b), style: type(16, color: C.muted))]),
+                          Wrap(spacing: 10, children: [LevelWord(b.level, size: 16), if (got(b)) const _Earned() else Text(farText(app, b), style: type(16, color: C.muted))]),
                           if (!got(b)) ...[const SizedBox(height: 7), _Line(b)],
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    const Coin(size: 17),
-                    const SizedBox(width: 4),
-                    Text('+${b.coins}', style: type(16, weight: 700)),
+                    if (b.coins > 0) ...[const SizedBox(width: 12), const Coin(size: 17), const SizedBox(width: 4), Text('+${b.coins}', style: type(16, weight: 700))],
                   ],
                 ),
               ),
@@ -105,10 +102,10 @@ class BadgeList extends StatelessWidget {
       const SizedBox(height: 3),
       Center(child: LevelWord(b.level)),
       const SizedBox(height: 8),
-      Center(child: got ? const _Earned() : Text(_far(app, b), style: type(17, color: C.muted))),
+      Center(child: got ? const _Earned() : Text(farText(app, b), style: type(17, color: C.muted))),
       if (!got) ...[const SizedBox(height: 10), _Line(b)],
       const SizedBox(height: 16),
-      Gain(icon: const Coin(), text: '+${app.t('bCoins', {'c': b.coins})}', note: app.t(b.verifiedOnly ? 'bVer' : 'bAny')),
+      if (b.care) Text(app.t('bCare', {'n': b.need}), textAlign: TextAlign.center, style: type(17, color: C.muted, height: 1.4)) else Gain(icon: const Coin(), text: '+${app.t('bCoins', {'c': b.coins})}', note: app.t(b.verifiedOnly ? 'bVer' : 'bAny')),
       const SizedBox(height: 18),
       Btn(app.t('close'), onTap: () => Navigator.pop(c)),
     ];
@@ -117,14 +114,14 @@ class BadgeList extends StatelessWidget {
 
 /// Tells about new badges. True when the user wants to see them all.
 Future<bool> tellBadges(BuildContext context, List<BadgeState> l) async => await openPanel<bool>(context, (c) {
-  final app = App.of(c), sum = l.fold(0, (s, b) => s + b.coins), one = l.length == 1, last = app.all.firstOrNull;
+  final app = App.of(c), sum = l.fold(0, (s, b) => s + b.coins), one = l.length == 1, last = l.any((b) => b.care) ? null : app.all.firstOrNull;
   final top = [...l]..sort((a, b) => b.level.index != a.level.index ? b.level.index - a.level.index : b.coins - a.coins);
   final fish = last == null ? const <String, Object>{} : {'f': app.fishIn(last.fish), 'c': last.cm};
   return [
     Center(
       child: SizedBox(
         width: 260,
-        height: 214,
+        height: last == null ? 196 : 214,
         child: Stack(
           alignment: Alignment.topCenter,
           children: [
@@ -137,6 +134,7 @@ Future<bool> tellBadges(BuildContext context, List<BadgeState> l) async => await
     const SizedBox(height: 12),
     Text(one ? l.first.name(app.lang) : app.t('bMany', {'n': l.length}), textAlign: TextAlign.center, style: title()),
     if (one) ...[const SizedBox(height: 3), Center(child: LevelWord(l.first.level))],
+    if (one && l.first.care) ...[const SizedBox(height: 6), Text(app.t('bCared', {'n': l.first.need}), textAlign: TextAlign.center, style: type(17, color: C.muted, height: 1.4))],
     if (last != null) ...[const SizedBox(height: 6), Text(app.t(one ? 'bNew' : 'bWith', fish), textAlign: TextAlign.center, style: type(17, color: C.muted, height: 1.4))],
     if (!one)
       for (final b in l)
@@ -148,10 +146,13 @@ Future<bool> tellBadges(BuildContext context, List<BadgeState> l) async => await
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(b.name(app.lang), style: type(17, weight: 650, height: 1.2)), LevelWord(b.level, size: 15)])),
             ],
           ),
-          Row(children: [const Coin(size: 17), const SizedBox(width: 4), Text('+${b.coins}', style: type(16.5, weight: 700))]),
+          b.coins == 0 ? const SizedBox() : Row(children: [const Coin(size: 17), const SizedBox(width: 4), Text('+${b.coins}', style: type(16.5, weight: 700))]),
         ),
-    const SizedBox(height: 16),
-    Gain(icon: const Coin(), text: '+${app.t('bCoins', {'c': sum})}', note: app.t('bNow', {'c': app.progress.coins})),
+    if (sum > 0) ...[const SizedBox(height: 16), Gain(icon: const Coin(), text: '+${app.t('bCoins', {'c': sum})}', note: app.t('bNow', {'c': app.progress.coins}))],
+    if (l.any((b) => b.id == 'days7')) ...[
+      const SizedBox(height: 16),
+      Gain(icon: const Token(), text: '+${app.t('gTok', {'n': Rules.daily + Rules.weekly})}', note: app.t('gNow', {'n': app.progress.tokens})),
+    ],
     const SizedBox(height: 18),
     Btn(app.t('done'), onTap: () => Navigator.pop(c)),
     const SizedBox(height: 6),

@@ -20,6 +20,7 @@ Future<Uint8List> roomPicture(AppState app, {required bool story}) async {
     ..pixelRatio = 1
     ..onGameResize(Vector2(1040, Art.sceneH * 2))
     ..setFish([for (final c in app.tank) (c.id, c.fish, c.cm)], app.look.tank)
+    ..still = true
     ..pictures = await Art.I.room(app.look);
   final r = ui.PictureRecorder(), c = Canvas(r);
   c

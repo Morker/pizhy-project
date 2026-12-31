@@ -48,12 +48,12 @@ export function payCatch(p, d) {
   p.catchesPaid++; p.coins += R.catchCoins; return R.catchCoins;
 }
 export function feed(p, d) {
-  if (!feedDue(p, d)) return { coins: 0, tokens: 0, streak: streakNow(p, d) };
-  p.fedDay = d; p.coins += R.feedCoins; const tokens = finishDay(p, d); return { coins: R.feedCoins, tokens, streak: streakNow(p, d) };
+  if (!feedDue(p, d)) return { tokens: 0, streak: streakNow(p, d) };
+  p.fedDay = d; const tokens = finishDay(p, d); return { tokens, streak: streakNow(p, d) };
 }
 export function clean(p, d) {
-  if (!cleanDue(p, d)) return { coins: 0, tokens: 0, streak: streakNow(p, d) };
-  p.cleanDay = d; const tokens = finishDay(p, d); return { coins: 0, tokens, streak: streakNow(p, d) };
+  if (!cleanDue(p, d)) return { tokens: 0, streak: streakNow(p, d) };
+  p.cleanDay = d; const tokens = finishDay(p, d); return { tokens, streak: streakNow(p, d) };
 }
 export function buy(p, keys) {
   if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length) no('not_for_sale');
@@ -81,9 +81,9 @@ export function swap(p, id) {
   p.repeats -= R.swap[i.level]; p.won.push(id);
 }
 /** Pays every badge that is reached and not paid yet. [l] are the user's catches. */
-export function payBadges(p, l) {
-  const sure = l.filter(c => c.photo_check === 'matched' && c.from_camera && game.fish[c.fish]), kinds = [...new Set(sure.map(c => c.fish))], n = l.length;
-  const have = { first: n, n10: n, n25: n, toman: +kinds.includes('toman'), free5: l.filter(c => c.fate === 'released').length, cm80: Math.max(0, ...sure.map(c => c.cm)), kinds5: kinds.length, sea10: kinds.filter(k => game.fish[k].includes('s')).length };
+export function payBadges(p, l, d) {
+  const sure = l.filter(c => c.photo_check === 'matched' && c.from_camera && game.fish[c.fish]), kinds = [...new Set(sure.map(c => c.fish))], n = l.length, days = streakNow(p, d);
+  const have = { first: n, n10: n, n25: n, toman: +kinds.includes('toman'), free5: l.filter(c => c.fate === 'released').length, cm80: Math.max(0, ...sure.map(c => c.cm)), kinds5: kinds.length, sea10: kinds.filter(k => game.fish[k].includes('s')).length, days7: days, days30: days, days100: days };
   const got = Object.entries(game.badges).filter(([id, b]) => have[id] >= b.need && !p.badges.includes(id)).map(([id, b]) => { p.badges.push(id); p.coins += b.coins; return id });
   return { badges: got };
 }

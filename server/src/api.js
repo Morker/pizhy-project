@@ -80,7 +80,7 @@ export function api({ db, google, secret, clientId, now = Date.now, log = consol
       }
       case 'feed': if (await inTank()) r = rules.feed(p, day); break;
       case 'clean': if (await inTank()) r = rules.clean(p, day); break;
-      case 'badges': r = rules.payBadges(p, await q('select fish, cm, fate, from_camera, photo_check from pizhy.catches where user_id = $1 and not deleted', [u.id])); break;
+      case 'badges': r = rules.payBadges(p, await q('select fish, cm, fate, from_camera, photo_check from pizhy.catches where user_id = $1 and not deleted', [u.id]), day); break;
       case 'look': u.look = rules.checkLook(p, a.look); break;
       case 'buy': rules.buy(p, a.items); u.look = rules.checkLook(p, a.look); break;
       case 'token': rules.putToken(p); break;

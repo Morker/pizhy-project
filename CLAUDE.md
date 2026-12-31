@@ -14,6 +14,7 @@ The full rules are loaded from these files:
 @memory/approved-fish.md
 @memory/scan-not-convert.md
 @memory/backend-postgres.md
+@memory/coins-and-rewards.md
 
 In short:
 
@@ -40,7 +41,7 @@ These are settled; don't reopen them unless the user does. Details are in `docs/
 - **Tank:** 10 fish free, 30 with premium. Every catch stays in the collection book forever.
 - **Social:** public tanks, one-way follow, like a catch, feed friends' fish. No comments, trading or leaderboards in v1.
 - **Anti-cheat:** verified badge when an in-app camera photo matches the chosen fish, date and duplicate checks, AI check on gallery uploads and reported catches, user reports.
-- **Money:** premium RM9.90/month or RM79/year; coins for decorations; no ads. Only the server changes coin balances.
+- **Money:** premium RM9.90/month or RM79/year; coins for decorations; no ads. Only the server changes coin balances. Cleaning and feeding give capsule tokens and streak badges, never coins. Premium gives seasonal items and 300 coins a month. Items that move cost a lot of coins (2026-12-31).
 - **Sign-in:** Google only, ages 18+ for the first launch (changed from 13+ on 2026-12-31, because under-18s need a parent's consent).
 - **First goal:** about 100 users within 3 months of launch.
 - **Month 1 of the build** is the species scan plus drawing the first fish sprites, because they are the riskiest parts.
@@ -62,6 +63,7 @@ The other species are listed under "Species catalogue" in the plan and haven't b
 
 ## Backlog
 
+- **AI photo check (stage 4): on hold since 2026-12-31.** The user wants to focus on content first; wait until they bring it up. They would like to use OpenAI. Idea so far: test GPT-5.6 Luna against Terra on 20 to 30 real fish photos before building; OpenAI's safety check for photos is free.
 - Redo ikan merah and shark from good photos, then draw the remaining species.
 - About 3 colour variants per fish. **The user said not for now.** They liked the brighter colours in `pizhy-art/before/fish-peacock-v1.png`.
 - The design screens still show old sprites and old sizes; update them with the current ones. The "Review catch" screen also shows the old flow (AI suggests, user confirms): the user should pick the fish and the scan should check it.

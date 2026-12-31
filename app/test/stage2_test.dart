@@ -110,7 +110,7 @@ void main() {
     await end(t);
   });
 
-  testWidgets('clean and feed on the next day: coins, a day and a token', (t) async {
+  testWidgets('clean and feed on the next day: a day and a token, no coins', (t) async {
     final a = await start(t, days: 1), coins = a.progress.coins;
     expect((a.dirt, a.pale), (1, 1));
     await t.tap(find.text('Cuci tangki'));
@@ -120,7 +120,7 @@ void main() {
     expect(a.cleanDue, false);
     await t.tap(find.text('Beri makan'));
     await settle(t);
-    expect((a.feedDue, a.progress.coins, a.progress.tokens, a.streak), (false, coins + 5, 1, 1));
+    expect((a.feedDue, a.progress.coins, a.progress.tokens, a.streak), (false, coins, 1, 1));
     await settle(t, 12);
     await t.pump(const Duration(seconds: 7));
     await t.tap(find.text('1 hari'));
@@ -193,8 +193,26 @@ void main() {
     await t.ensureVisible(find.text('Lihat semua lencana'));
     await t.tap(find.text('Lihat semua lencana'));
     await settle(t, 4);
-    expect(find.text('1 daripada 8 lencana diperoleh'), findsOneWidget);
+    expect(find.text('1 daripada 11 lencana diperoleh'), findsOneWidget);
     expect(find.text('Baru'), findsOneWidget);
+    await end(t);
+  });
+
+  testWidgets('day 7 of care: one panel with the badge and three tokens', (t) async {
+    final a = await start(t, days: 1, has: (p) => p
+      ..streak = 6
+      ..doneDay = dayOf(clock)
+      ..cleanDay = dayOf(clock) + 1);
+    final coins = a.progress.coins;
+    await t.tap(find.text('Beri makan'));
+    await settle(t, 14);
+    expect(find.text('7 hari menjaga ikan'), findsOneWidget);
+    expect(find.text('+3 token'), findsOneWidget);
+    expect((a.streak, a.progress.tokens, a.progress.coins, a.progress.badges.contains('days7')), (7, 3, coins, true));
+    await t.ensureVisible(find.text('Selesai'));
+    await t.tap(find.text('Selesai'));
+    await settle(t, 6);
+    expect(find.textContaining('minggu penuh'), findsNothing);
     await end(t);
   });
 
@@ -244,7 +262,7 @@ void main() {
     expect([for (final c in b.tank) c.fish], ['siakap', 'siakap_merah', 'peacock_bass', 'toman']);
     expect(b.badgesDue, isEmpty);
     expect(roomItems.values.expand((l) => l).every(b.progress.owns), true);
-    expect(b.progress.badges.length, 8);
+    expect(b.progress.badges.length, 11);
     await t.tap(find.bySemanticsLabel(RegExp('Buka mesin kapsul')));
     await settle(t, 4);
     await t.tap(find.text('Masukkan token'));

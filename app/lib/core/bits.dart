@@ -1,3 +1,5 @@
+import 'dart:math' show min, max;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
@@ -148,8 +150,8 @@ Widget line(Widget left, Widget right) => Container(
 
 /// How to get coins. Only ways that already work are listed.
 Future<void> coinSheet(BuildContext context, {int need = 0}) => openPanel(context, (c) {
-  final app = App.of(c);
-  Widget way(String word, int n, [String note = '']) => line(
+  final app = App.of(c), pays = [for (final b in app.badges) if (b.coins > 0) b.coins];
+  Widget way(String word, String n, [String note = '']) => line(
     Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -170,8 +172,8 @@ Future<void> coinSheet(BuildContext context, {int need = 0}) => openPanel(contex
     const SizedBox(height: 6),
     Text(need > 0 ? '${app.t('short', {'c': need})}.' : app.t('coinsNow', {'c': app.progress.coins}), style: type(17, color: C.muted)),
     const SizedBox(height: 8),
-    way('e1', Rules.catchCoins, app.t('dayMax', {'n': Rules.catchesADay})),
-    way('e3', Rules.feedCoins),
+    way('e1', '${Rules.catchCoins}', app.t('dayMax', {'n': Rules.catchesADay})),
+    way('e3', '${pays.reduce(min)}–${pays.reduce(max)}'),
     const SizedBox(height: 12),
     if (!app.signedIn) Text(app.t('coinHere'), style: type(15.5, color: C.muted, height: 1.35)),
     const SizedBox(height: 16),

@@ -35,8 +35,8 @@ async function log(fish, cm, pics) {
   await tap('Add my catch'); }
 const press = async t => { for (let i = 0; i < 60; i++) { const e = (await all().catch(() => [])).find(e => e.role === 'button' && t === e.t); if (e) return at(e.x, e.y); await sleep(150) } throw Error('no button: ' + t) };
 const drag = async pts => { await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pts[0][0], y: pts[0][1], button: 'left', buttons: 1, clickCount: 1 }); for (const [x, y] of pts) { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1 }); await sleep(12) } const [x, y] = pts[pts.length - 1]; await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }); await sleep(300) };
-// swipes a row at height y until the word is on screen, then taps it
-const swipeTap = async (t, y) => { for (let i = 0; i < 10; i++) { const e = (await all()).filter(e => e.t.startsWith(t) && e.x > 25 && e.x < 365).sort((a, b) => a.a - b.a)[0]; if (e) return at(e.x, e.y); await drag([...Array(12)].map((_, n) => [330 - n * 20, y])); await sleep(500) } throw Error('not found by swiping: ' + t) };
+// swipes a row at height y, then back, until the word is on screen, then taps it
+const swipeTap = async (t, y) => { for (let i = 0; i < 10; i++) { const e = (await all()).filter(e => e.t.startsWith(t) && e.x > 25 && e.x < 365).sort((a, b) => a.a - b.a)[0]; if (e) return at(e.x, e.y); await drag([...Array(12)].map((_, n) => [i < 5 ? 330 - n * 20 : 80 + n * 14, y])); await sleep(500) } throw Error('not found by swiping: ' + t) };
 (async () => { let bad = 0; try { await steps({ send, js, open, close, until, at, tap, press, typeIn, shot, need, log, drag, swipeTap, sleep, errors, server });
 } catch (e) { bad = 1; console.error(e.message, errors.join('\n').slice(0, 1500)); await shot('failed').catch(() => {}) }
 await close().catch(() => {}); server.kill(); try { fs.rmSync(profile, { recursive: true, force: true }) } catch {} process.exit(bad) })();

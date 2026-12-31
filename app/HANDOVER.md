@@ -25,6 +25,7 @@ Decorate and store, moving decorations, coins, badges and medals, daily care, st
 - The prize is chosen and saved when the handle is turned. Until stage 3 all of this lives on the phone, so someone could cheat their own app.
 - Sideways: the turn button turns the app; a phone that is really turned takes over. Logging a catch is always upright (`Frame` in `main.dart`).
 - `node tool/art/export.js shop` adds the shop pictures, medals and machine without emptying `assets/art`. After a full export, run it too.
+- Since 2026-12-31 care gives no coins, only tokens and streak badges (7, 30, 100 days), and there are four items that move, drawn in `design/live-art.js`: three windows and the waterfall wall. `node tool/art/export.js live` adds them; after a full export run `shop` and `live` too. A phone set to show less movement sees them standing still. Online since 2026-12-31, app and server together: new items and prices always need both.
 - Left out, because they cannot be true yet: coin packs, buying Premium (its items can be tried on only), extra coins for verified catches, name in the shared picture, and the settings that need an account (name, alerts, blocked people, sign out, delete account, help and privacy pages).
 
 ## Stage 3: online since 2026-12-31
@@ -40,13 +41,13 @@ Google sign-in, age check, name, saving online (catches, photos, room, coins), s
 - A phone that turned someone away for their age asks again after 30 days.
 - Left out: terms of use (not written), phone alerts, blocked people.
 - The Docker setup for the user's own server is in `server/deploy`, with memory limits and a daily backup, tested on the PC (`node test/docker.js` in `server/`). It runs on the user's server since 2026-12-31, with a daily backup there; memory on that server is tight. The second copy of the backups goes to the user's PC (`server/deploy/fetch-backup.js`, tested without ssh); not set up yet: it waits for drive encryption. That PC's drive was not encrypted on 2026-12-31.
-- Google's real button and sign-in were tried on the PC on 2026-12-31 with the user's own client ID: a new account was made on a throwaway server (`GOOGLE_CLIENT_ID=... node test/dev.js` in `server/`). Not tried yet on a phone or at the real address. The automatic tests use a stand-in that signs the same way.
+- Google's real button and sign-in were tried on the PC on 2026-12-31 with the user's own client ID: a new account was made on a throwaway server (`GOOGLE_CLIENT_ID=... node test/dev.js` in `server/`). The user then used it on their own phone at the real address the same day: sign-in, a catch with a photo, saved online, and opening in flight mode all work. The automatic tests use a stand-in that signs the same way.
 
 ## Test room
-Seven taps on the title "Settings" open a test room: only the fish with a finished drawing (4 now), every item (Premium too), prize and badge, 99,999 coins and 999 tokens. It has its own database (`pizhy-test-2`, filled by `lib/data/test_room.dart`), always says "Test room", and never touches the own room. The app always starts in the own room. Anyone who knows the taps can open it; nothing there is real. When a new fish is approved, give that database a new name so it is filled again. Take it out, or tie it to the owner's account, in stage 5.
+Seven taps on the title "Settings" open a test room: only the fish with a finished drawing (4 now), every item (Premium too), prize and badge, 99,999 coins and 999 tokens. It has its own database (`pizhy-test-3`, filled by `lib/data/test_room.dart`), always says "Test room", and never touches the own room. The app always starts in the own room. Anyone who knows the taps can open it; nothing there is real. When a new fish is approved, give that database a new name so it is filled again. Take it out, or tie it to the owner's account, in stage 5.
 
 ## Tested
-On a Windows PC only: 58 automatic tests, 29 server checks, and five walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) `tool/try_test_room.js` and `tool/try_account.js` (sign in, save online, no signal, sign out and back, delete; needs PostgreSQL and `npm install` in `server/`). Up to three can run at the same time. Room and tank backgrounds match the design.
+On a Windows PC only: 61 automatic tests, 29 server checks, and five walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) `tool/try_test_room.js` and `tool/try_account.js` (sign in, save online, no signal, sign out and back, delete; needs PostgreSQL and `npm install` in `server/`). Up to three can run at the same time. Room and tank backgrounds match the design.
 
 ## Online
 Since 2026-12-31 the stage 2 build is at **https://pizhy.mightide.online**, on the user's own server with https. All four walkthroughs passed against it, test room included. Offline use of stage 2 was tested on the PC only; stage 1 was also tested online with the network cut.
@@ -67,7 +68,7 @@ The product plan is laid out by month; these stages are the build order.
 
 1. **Done, not yet tried on a phone:** room, tank, catch log, collection, saved on the device, offline, English and Malay.
 2. **Done, not yet tried on a phone:** decorate and store, coins, badges and medals, daily care, streaks, tokens, capsule machine, phone on its side, sharing. The rest of settings moved to stages 3 and 5, because it needs an account.
-3. **Online:** Google sign-in, saving online, photo storage, and a server that owns coins, tokens, streak days and capsule prizes. Next: try it on real phones, fetch backups to the PC, a lawyer's check of the policy before inviting people.
+3. **Online:** Google sign-in, saving online, photo storage, and a server that owns coins, tokens, streak days and capsule prizes. Next: fetch backups to the PC, a lawyer's check of the policy before inviting people.
 4. **AI photo check** through the server: match, looks like another fish, refused, no signal. The user chooses the paid AI.
 5. **Friends:** visits, follow, likes, feeding, Explore, notifications, reports, account deletion, and a hidden admin screen only for the owner's account.
 6. **Premium** with Google Play Billing, privacy policy, Play Store release.

@@ -85,6 +85,10 @@ class RoomGame extends Game {
   /// How pale the fish are, and what that moves to: fed fish get their colour back slowly.
   double pale = 0, paleTo = 0;
 
+  /// For the moving window and wall. [still]: the phone is set to show no movement, or this is a photo of the room.
+  double _time = 0;
+  bool still = false;
+
   /// Nearer to the glass, for cleaning.
   bool near = false;
 
@@ -116,6 +120,7 @@ class RoomGame extends Game {
 
   @override
   void update(double dt) {
+    _time += min(.1, dt);
     world?.step(min(.04, dt));
     rub?.step(dt);
     pale = pale < paleTo ? paleTo : max(paleTo, pale - dt * 1.3);
@@ -132,6 +137,11 @@ class RoomGame extends Game {
       ..translate(left, up)
       ..scale(s);
     _image(c, p.room, all);
+    if (!still) {
+      for (final m in p.moving) {
+        c.drawImageRect(m.sheet, m.from(_time), m.to, _sharp);
+      }
+    }
     c
       ..save()
       ..translate(cx - t.w / 2, Art.top - t.h)

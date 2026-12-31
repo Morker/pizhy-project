@@ -48,9 +48,29 @@ class Piece {
   ui.Rect get box => ui.Rect.fromLTWH(x - width / 2, depth - height, width, height);
 }
 
+/// A part of the room that moves: all its pictures in one sheet, and its place in art pixels.
+class Moving {
+  Moving(this.sheet, Map<String, dynamic> j, this.dx, this.dy) : at = [for (final v in j['at'] as List) v as int], n = j['n'] as int, cols = j['cols'] as int, fps = j['fps'] as int;
+  final ui.Image sheet;
+  final List<int> at;
+  final int dx, dy, n, cols, fps;
+
+  /// Where the picture of this moment is in the sheet.
+  ui.Rect from(double time) {
+    final i = (time * fps).floor() % n;
+    return ui.Rect.fromLTWH(i % cols * at[2] * 1.0, i ~/ cols * at[3] * 1.0, at[2] * 1.0, at[3] * 1.0);
+  }
+
+  /// Its place in the room, in scene units.
+  ui.Rect get to => ui.Rect.fromLTWH((at[0] + dx) * 2.0, (at[1] + dy) * 2.0, at[2] * 2.0, at[3] * 2.0);
+}
+
 /// The finished pictures of one room.
 class RoomPictures {
-  RoomPictures(this.room, this.front, this.water, this.glass, this.look);
+  RoomPictures(this.room, this.front, this.water, this.glass, this.look, [this.moving = const []]);
+
+  /// Drawn over [room], in this order.
+  final List<Moving> moving;
   final ui.Image room;
 
   /// The corner item again, to stand in front of the glass.
@@ -117,7 +137,8 @@ class Art {
   }
 
   /// Mixes the room layers and lights them, off the screen thread.
-  Future<(Pixels, Pixels?)> mixRoom(RoomLook s, {bool wide = false}) async {
+  /// The last part is the moving sheet of the wall, cut out where something hangs or stands in front of it.
+  Future<(Pixels, Pixels?, Pixels?)> mixRoom(RoomLook s, {bool wide = false}) async {
     final w = wide ? 620 : 260, open = const {'kelong'}.contains(s.wall), up = open && !wide ? '_up' : '';
     // how far each thing moves from the upright room to the wide one, in art pixels
     final dc = wide ? (180, 0) : (0, 0), dl = wide ? (147, 0) : (0, 0), dk = wide ? (240, 0) : (0, 0), dw = wide ? (292, 68) : (0, 0), dp = wide ? (65, 73) : (0, 0);
@@ -162,8 +183,11 @@ class Art {
       lamp: lampAt == null || !s.lampOn ? null : ((lampAt['glow'] as List)[0] + dl.$1 * 2.0, ((lampAt['glow'] as List)[1] as num).toDouble(), v(lampAt['col'] as List)),
       window: open || s.window.isEmpty ? null : (278 + 58 + dw.$1 * 2.0, 118 + 62 + dw.$2 * 2.0),
     );
-    return compute(_mix, (base, layers, after, mask, light));
+    final live = _live('wall_${s.wall}'), move = live == null ? null : (await _pixels('live_wall_${s.wall}'), [for (final v in live['at'] as List) v as int], wide ? 180 : 0);
+    return compute(_mix, (base, layers, after, mask, light, move));
   }
+
+  Map<String, dynamic>? _live(String layer) => (_meta['live'] as Map<String, dynamic>)[layer] as Map<String, dynamic>?;
 
   static final _dirt = <(bool, String, int), ui.Image>{};
 
@@ -177,12 +201,13 @@ class Art {
   static Pixels _film((int, int, int) o) => paintDirt(o.$1, o.$2, o.$3);
   static Pixels _water((int, int, Light) o) => paintWater(o.$1, o.$2, o.$3);
 
-  static (Pixels, Pixels?) _mix((Pixels, List<(Pixels, int, int)>, List<(Pixels, int, int)>, (Pixels, int, int)?, RoomLight) o) {
-    final (base, layers, after, mask, light) = o;
+  static (Pixels, Pixels?, Pixels?) _mix((Pixels, List<(Pixels, int, int)>, List<(Pixels, int, int)>, (Pixels, int, int)?, RoomLight, (Pixels, List<int>, int)?) o) {
+    final (base, layers, after, mask, light, move) = o;
     final p = Pixels(base.w, base.h)..data.setAll(0, base.data);
     for (final (im, x, y) in layers) {
       p.lay(im, x, y);
     }
+    if (move case (final sheet, final at, final dx)?) _cut(sheet, at, dx, p, base, after);
     lightRoom(p, base, light);
     Pixels? front;
     if (mask case (final m, final mx, final my)?) {
@@ -198,15 +223,41 @@ class Art {
     for (final (im, x, y) in after) {
       p.lay(im, x, y);
     }
-    return (p, front);
+    return (p, front, move?.$1);
+  }
+
+  /// Clears every picture of a moving wall where the bare wall is not in sight.
+  static void _cut(Pixels sheet, List<int> at, int dx, Pixels p, Pixels base, List<(Pixels, int, int)> after) {
+    final [x0, y0, w, h] = at;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final px = x + x0 + dx, py = y + y0, n = (py * p.w + px) * 4;
+        var seen = p.data[n] == base.data[n] && p.data[n + 1] == base.data[n + 1] && p.data[n + 2] == base.data[n + 2];
+        for (final (im, ax, ay) in after) {
+          final i = px - ax, j = py - ay;
+          if (i >= 0 && j >= 0 && i < im.w && j < im.h && im.data[(j * im.w + i) * 4 + 3] > 0) seen = false;
+        }
+        if (seen) continue;
+        for (var top = 0; top < sheet.h; top += h) {
+          for (var left = 0; left < sheet.w; left += w) {
+            sheet.data[((top + y) * sheet.w + left + x) * 4 + 3] = 0;
+          }
+        }
+      }
+    }
   }
 
   Future<RoomPictures> room(RoomLook s, {bool wide = false}) async {
     final t = tanks[s.tank]!, l = lights[s.light]!, w = t.w.toInt(), h = t.h.toInt() + 8;
     final mixing = mixRoom(s, wide: wide), water = compute(_water, (w, h, l));
     await _decorImages(s);
-    final (room, front) = await mixing;
-    return RoomPictures(await toImage(room), front == null ? null : await toImage(front), await toImage(await water), await image('glass_${s.tank}_${s.light}'), s);
+    final (room, front, wall) = await mixing;
+    final view = s.wall == 'kelong' ? null : _live('window_${s.window}');
+    final moving = [
+      if (wall != null) Moving(await toImage(wall), _live('wall_${s.wall}')!, wide ? 180 : 0, 0),
+      if (view != null) Moving(await image('live_window_${s.window}'), view, wide ? 292 : 0, wide ? 68 : 0),
+    ];
+    return RoomPictures(await toImage(room), front == null ? null : await toImage(front), await toImage(await water), await image('glass_${s.tank}_${s.light}'), s, moving);
   }
 
   /// Water of the big tank, 900 x 400: one picture pixel is 2 px of the 1800 x 800 tank.

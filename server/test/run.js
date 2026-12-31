@@ -64,9 +64,9 @@ async function checks(kind, env, stored) {
     r = await u.sync({ ...add(fish()), at: clock - DAY }, { ...add(fish()), at: clock }, { ...add(fish()), at: clock + DAY }, { ...add(fish()), at: clock - DAY }); same(r.progress.coins, 100);
   });
   await test('care with no signal counts on the day it was done; two weeks of care give 14 + 4 tokens', async () => {
-    const u = await join('tanpa_isyarat'), start = clock; let r = await u.sync(add(fish()), { kind: 'feed' }); same([r.progress.coins, r.progress.tokens, r.progress.streak], [25, 1, 1]);
-    clock = start + 3 * DAY - 3600000; r = await u.sync(...[1, 2].flatMap(d => [{ kind: 'clean', at: start + d * DAY }, { kind: 'feed', at: start + d * DAY }]), { kind: 'feed', at: start + DAY }); same([r.progress.streak, r.progress.tokens, r.progress.coins], [3, 3, 35]);
-    for (let d = 3; d < 14; d++) { clock = start + d * DAY; r = await u.sync({ kind: 'clean' }, { kind: 'feed' }) } same([r.progress.streak, r.progress.tokens], [14, 18]);
+    const u = await join('tanpa_isyarat'), start = clock; let r = await u.sync(add(fish()), { kind: 'feed' }); same([r.progress.coins, r.progress.tokens, r.progress.streak], [20, 1, 1]);
+    clock = start + 3 * DAY - 3600000; r = await u.sync(...[1, 2].flatMap(d => [{ kind: 'clean', at: start + d * DAY }, { kind: 'feed', at: start + d * DAY }]), { kind: 'feed', at: start + DAY }); same([r.progress.streak, r.progress.tokens, r.progress.coins], [3, 3, 20]);
+    for (let d = 3; d < 14; d++) { clock = start + d * DAY; r = await u.sync({ kind: 'clean' }, { kind: 'feed' }) } same([r.progress.streak, r.progress.tokens], [14, 18]); r = await u.sync({ kind: 'badges' }, { kind: 'badges' }); same([r.results.map(x => x.badges), r.progress.coins], [[['first', 'days7'], []], 40]);
     clock += 5 * DAY; r = await u.sync({ kind: 'clean' }, { kind: 'feed' }); same(r.progress.streak, 15);
     // the machine
     for (let i = 0; i < 18; i++) { r = await u.sync({ kind: 'token' }, { kind: 'turn' }, { kind: 'open' }); same(r.results[1].prize, r.results[2].prize) } same([r.progress.tokens, r.progress.won.length + r.progress.repeats, r.progress.capsule], [1, 18, 'none']); clock = start;

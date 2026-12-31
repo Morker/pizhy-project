@@ -3,12 +3,15 @@ enum Level { common, rare, epic, legend }
 
 /// One thing for the room, with the name and price of the approved design. The id '' means nothing there.
 class RoomItem {
-  const RoomItem(this.group, this.id, this.en, this.ms, {this.price = 0, this.premium = false, this.level});
+  const RoomItem(this.group, this.id, this.en, this.ms, {this.price = 0, this.premium = false, this.live = false, this.level});
   final String group, id, en, ms;
 
   /// In coins. 0 is free for everyone, unless it is a prize or comes with Premium.
   final int price;
   final bool premium;
+
+  /// It moves. These are the big things to save coins for.
+  final bool live;
 
   /// Set for prizes of the capsule machine: they cannot be bought.
   final Level? level;
@@ -80,6 +83,7 @@ const roomItems = <String, List<RoomItem>>{
     RoomItem('wall', 'bamboo', 'Woven bamboo', 'Anyaman buluh', price: 500),
     RoomItem('wall', 'kopitiam', 'Kopitiam tiles', 'Jubin kopitiam', price: 600),
     RoomItem('wall', 'batik', 'Batik', 'Batik', price: 700),
+    RoomItem('wall', 'waterfall', 'Waterfall', 'Air terjun', price: 3000, live: true),
     RoomItem('wall', 'kelong', 'Kelong at dusk', 'Kelong senja', premium: true),
     RoomItem('wall', 'fireflies', 'Firefly river', 'Sungai kelip-kelip', level: Level.legend),
   ],
@@ -96,6 +100,9 @@ const roomItems = <String, List<RoomItem>>{
     RoomItem('window', 'sea', 'Kelong view', 'Kelong', price: 150),
     RoomItem('window', 'sawah', 'Paddy field', 'Sawah padi', price: 150),
     RoomItem('window', 'city', 'City lights', 'Lampu kota', price: 200),
+    RoomItem('window', 'boats', 'Fishing boats', 'Bot nelayan', price: 1200, live: true),
+    RoomItem('window', 'train', 'City train', 'Tren kota', price: 1500, live: true),
+    RoomItem('window', 'fireworks', 'Fireworks', 'Bunga api', price: 2000, live: true),
     RoomItem('window', 'rain', 'Rainy evening', 'Petang hujan', level: Level.epic),
   ],
   'picture': [

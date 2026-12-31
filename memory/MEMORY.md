@@ -4,3 +4,4 @@
 - [Approved fish](approved-fish.md) — Only siakap, siakap merah, peacock bass and toman are approved; redo all others under the rules
 - [Scan, not convert](scan-not-convert.md) — Photos are only scanned to verify the fish the user picked; the tank shows hand-drawn sprites (decided 2026-12-30)
 - [Backend: PostgreSQL or Supabase](backend-postgres.md): one file handles the difference; no Firebase
+- [Coins and rewards](coins-and-rewards.md): care gives tokens and streak badges, never coins; Premium gives seasonal items and monthly coins; moving items cost a lot

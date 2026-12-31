@@ -207,23 +207,21 @@ class AppState extends ChangeNotifier {
   int get streak => progress.streakNow(today);
 
   Future<CareGain> feed() async {
-    if (!feedDue) return (coins: 0, tokens: 0, streak: streak);
+    if (!feedDue) return (tokens: 0, streak: streak);
     return _change((p) {
-      if (!p.feedDue(today)) return (coins: 0, tokens: 0, streak: p.streakNow(today));
-      p
-        ..fedDay = today
-        ..coins += Rules.feedCoins;
+      if (!p.feedDue(today)) return (tokens: 0, streak: p.streakNow(today));
+      p.fedDay = today;
       final t = p.finishDay(today);
-      return (coins: Rules.feedCoins, tokens: t, streak: p.streakNow(today));
+      return (tokens: t, streak: p.streakNow(today));
     }, act: () => _act('feed'));
   }
 
   Future<CareGain> clean() async {
-    if (!cleanDue) return (coins: 0, tokens: 0, streak: streak);
+    if (!cleanDue) return (tokens: 0, streak: streak);
     return _change((p) {
       p.cleanDay = today;
       final t = p.finishDay(today);
-      return (coins: 0, tokens: t, streak: p.streakNow(today));
+      return (tokens: t, streak: p.streakNow(today));
     }, act: () => _act('clean'));
   }
 
@@ -270,7 +268,7 @@ class AppState extends ChangeNotifier {
     p.repeats -= n;
   });
 
-  List<BadgeState> get badges => badgesOf(_all);
+  List<BadgeState> get badges => badgesOf(_all, streak: streak);
 
   /// Reached but not told yet.
   List<BadgeState> get badgesDue => [for (final b in badges) if (b.reached && !progress.badges.contains(b.id)) b];

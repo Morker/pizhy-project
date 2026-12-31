@@ -8,7 +8,6 @@ Map<String, Object?> serverRules() => {
   'rules': {
     'catchCoins': Rules.catchCoins,
     'catchesADay': Rules.catchesADay,
-    'feedCoins': Rules.feedCoins,
     'daily': Rules.daily,
     'weekly': Rules.weekly,
     'waits': Rules.waits,

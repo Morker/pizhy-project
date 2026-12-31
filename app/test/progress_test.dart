@@ -40,26 +40,42 @@ void main() {
     expect(dayOf(DateTime.utc(2027, 1, 4, 15, 59)) + 1, dayOf(DateTime.utc(2027, 1, 4, 16)));
   });
 
-  test('coins: 20 for a catch, five a day, and feeding once a day; all saved', () async {
+  test('coins: 20 for a catch, five a day; feeding gives none; all saved', () async {
     var a = await open();
     for (var i = 0; i < 6; i++) {
       await a.add(fresh());
       expect(a.lastCoins, i < 5 ? 20 : 0);
     }
-    expect((await a.feed()).coins, 5);
-    expect((await a.feed()).coins, 0);
+    expect((await a.feed()).tokens, 1);
+    expect((await a.feed()).tokens, 0);
     a = await again(a);
-    expect((a.progress.coins, a.feedDue), (105, false));
+    expect((a.progress.coins, a.feedDue), (100, false));
     sleep();
     await a.add(fresh());
-    expect((a.lastCoins, (await a.feed()).coins, a.progress.coins), (20, 5, 130));
+    await care(a);
+    expect((a.lastCoins, a.progress.coins, a.progress.tokens), (20, 120, 2));
   });
 
   test('two taps at once pay only once', () async {
     final a = await open();
     await a.add(fresh());
     await Future.wait([a.feed(), a.feed(), a.feed()]);
-    expect((a.progress.coins, a.progress.tokens, a.streak), (25, 1, 1));
+    expect((a.progress.coins, a.progress.tokens, a.streak), (20, 1, 1));
+  });
+
+  test('streak badges: no coins, told once, and kept when the streak is lost', () async {
+    final a = await open();
+    await a.add(fresh());
+    await a.takeBadges();
+    final coins = a.progress.coins;
+    for (var d = 1; d <= 30; d++) {
+      await care(a);
+      expect([for (final b in await a.takeBadges()) b.id], [if (d == 7) 'days7', if (d == 30) 'days30']);
+      sleep();
+    }
+    expect(a.progress.coins, coins);
+    sleep(10);
+    expect((a.streak, a.progress.badges.containsAll(['days7', 'days30']), a.badgesDue.length), (28, true, 0));
   });
 
   test('buying takes the price once, and only what is owned stays in the room', () async {

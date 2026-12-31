@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pizhy/art/art.dart';
+import 'package:pizhy/core/room_items.dart';
 import 'package:pizhy/art/pixels.dart';
 import 'package:pizhy/art/room_look.dart';
 import 'package:pizhy/art/swim.dart';
@@ -48,7 +49,7 @@ void main() {
   for (final e in looks.entries) {
     for (final wide in [false, true]) {
       test('room "${e.key}"${wide ? ' sideways' : ''} looks like the design', () async {
-        final (p, _) = await Art.I.mixRoom(e.value, wide: wide);
+        final (p, _, _) = await Art.I.mixRoom(e.value, wide: wide);
         final ref = await decode(File('test/reference/room_${e.key}${wide ? '_wide' : ''}.png').readAsBytesSync());
         final d = difference(p, ref, from: wide ? 56 : 0); // sideways starts at row 56
         say('room ${e.key} wide=$wide: ${(d * 100).toStringAsFixed(2)}% differs');
@@ -131,5 +132,23 @@ void main() {
     }
     expect({for (final f in fishList) f.id}.length, 45);
     expect(icons.length, greaterThan(30));
+  });
+
+  test('moving items: every picture is there, and the waterfall stays behind what hangs in front of it', () async {
+    for (final l in roomItems.values) {
+      for (final i in l.where((i) => i.live)) {
+        for (final wide in [false, true]) {
+          final p = await Art.I.room(const RoomLook().withItem(i.group, i.id), wide: wide), m = p.moving.single;
+          expect((m.sheet.width, m.sheet.height), (m.at[2] * m.cols, m.at[3] * (m.n / m.cols).ceil()), reason: i.key);
+          expect(m.from(0), isNot(m.from(1.01 / m.fps)));
+          expect(m.from(m.n / m.fps + .001), m.from(0), reason: 'starts again');
+        }
+      }
+    }
+    expect((await Art.I.room(const RoomLook(wall: 'kelong', window: 'train'))).moving, isEmpty, reason: 'no window in the open wall');
+    int seen(Pixels p) => [for (var i = 3; i < p.data.length; i += 4) if (p.data[i] > 0) 1].length;
+    final (_, _, bare) = await Art.I.mixRoom(const RoomLook(wall: 'waterfall'));
+    final (_, _, full) = await Art.I.mixRoom(const RoomLook(wall: 'waterfall', window: 'city', picture: 'wau'));
+    expect(seen(full!), lessThan(seen(bare!) * .95));
   });
 }

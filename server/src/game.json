@@ -2,7 +2,6 @@
  "rules": {
   "catchCoins": 20,
   "catchesADay": 5,
-  "feedCoins": 5,
   "daily": 1,
   "weekly": 2,
   "waits": 3,
@@ -290,6 +289,13 @@
   },
   {
    "group": "wall",
+   "id": "waterfall",
+   "price": 3000,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "wall",
    "id": "kelong",
    "price": 0,
    "premium": true,
@@ -369,6 +375,27 @@
    "group": "window",
    "id": "city",
    "price": 200,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "window",
+   "id": "boats",
+   "price": 1200,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "window",
+   "id": "train",
+   "price": 1500,
+   "premium": false,
+   "level": null
+  },
+  {
+   "group": "window",
+   "id": "fireworks",
+   "price": 2000,
    "premium": false,
    "level": null
   },
@@ -644,6 +671,18 @@
   "sea10": {
    "need": 10,
    "coins": 150
+  },
+  "days7": {
+   "need": 7,
+   "coins": 0
+  },
+  "days30": {
+   "need": 30,
+   "coins": 0
+  },
+  "days100": {
+   "need": 100,
+   "coins": 0
   }
  },
  "see": [

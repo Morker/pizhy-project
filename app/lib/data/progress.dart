@@ -6,7 +6,7 @@ import 'catch.dart';
 
 /// Every number of the coins, the daily care and the capsule machine, in one place.
 abstract final class Rules {
-  static const catchCoins = 20, catchesADay = 5, feedCoins = 5;
+  static const catchCoins = 20, catchesADay = 5;
 
   /// Tokens for a day with both jobs done, and the extra ones on every 7th day in a row.
   static const daily = 1, weekly = 2;
@@ -141,21 +141,25 @@ class Progress {
   }
 }
 
-/// What a care job gave.
-typedef CareGain = ({int coins, int tokens, int streak});
+/// What a care job gave. Care never gives coins: only tokens and the streak badges.
+typedef CareGain = ({int tokens, int streak});
 
 class BadgeState {
-  const BadgeState(this.id, this.en, this.ms, this.have, this.need, this.coins, this.level, {this.unit = '', this.verifiedOnly = false});
+  const BadgeState(this.id, this.en, this.ms, this.have, this.need, this.coins, this.level, {this.unit = '', this.verifiedOnly = false, this.care = false});
   final String id, en, ms, unit;
   final int have, need, coins;
   final Level level;
   final bool verifiedOnly;
+
+  /// Earned by cleaning and feeding many days in a row. It gives no coins.
+  final bool care;
   bool get reached => have >= need;
   String name(int lang) => lang == 0 ? en : ms;
 }
 
 /// All badges with how far the user is. Fish and length badges count verified catches only.
-List<BadgeState> badgesOf(List<Catch> all) {
+/// [streak] is the days in a row with both care jobs done.
+List<BadgeState> badgesOf(List<Catch> all, {int streak = 0}) {
   final n = all.length, sure = all.where((c) => c.verified && c.fish != unknownId), kinds = {for (final c in sure) c.fish}, long = sure.fold(0, (m, c) => max(m, c.cm));
   final sea = kinds.where((k) => fishById(k)?.sea ?? false).length;
   return [
@@ -167,5 +171,8 @@ List<BadgeState> badgesOf(List<Catch> all) {
     BadgeState('kinds5', '5 kinds of fish', '5 jenis ikan', kinds.length, 5, 50, Level.rare, verifiedOnly: true),
     BadgeState('n25', '25 catches', '25 tangkapan', n, 25, 100, Level.epic),
     BadgeState('sea10', '10 kinds of sea fish', '10 jenis ikan laut', sea, 10, 150, Level.legend, verifiedOnly: true),
+    BadgeState('days7', '7 days of care', '7 hari menjaga ikan', streak, 7, 0, Level.common, care: true),
+    BadgeState('days30', '30 days of care', '30 hari menjaga ikan', streak, 30, 0, Level.epic, care: true),
+    BadgeState('days100', '100 days of care', '100 hari menjaga ikan', streak, 100, 0, Level.legend, care: true),
   ];
 }

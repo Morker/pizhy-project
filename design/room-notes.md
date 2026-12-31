@@ -114,7 +114,7 @@ Files: `capsule.js` (rules, words, screens), `capsule-art.js` (all pixel art), `
 - 1 token a day for both jobs (**decided by the user on 2026-12-30**), and 2 more on every 7th day. That is 9 a week.
 - Pink, square with round corners. The coin is round and blue in the room.
 - Tokens cannot be bought with money or coins, and Premium gives none. Prizes cannot be sold, and capsules never contain coins. This must stay true if coins are sold later.
-- The 5 coins for feeding once a day did not change. Cleaning gives no coins.
+- **Changed by the user on 2026-12-31: care gives no coins at all**, only tokens and the streak badges (7, 30 and 100 days). The preview still shows 5 coins for feeding; the app is right.
 
 **The machine**
 - Put in a token, turn the handle (drag it round or tap the button), the capsule rolls out, open it. Leaving halfway keeps the token or the capsule.

@@ -8,7 +8,7 @@ import 'store.dart';
 
 /// The test room: the finished fish and everything unlocked, to look at the whole app. It has its own database,
 /// so the real catches and coins are never touched, and it always says that it is a test.
-const testDatabase = 'pizhy-test-2';
+const testDatabase = 'pizhy-test-3';
 
 /// Only fish with a finished drawing. A newly approved fish shows up here once this database gets a new name.
 final testFish = [for (final f in fishList) if (f.drawn) f];

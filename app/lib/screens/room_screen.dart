@@ -15,6 +15,7 @@ import 'catch_flow.dart';
 import 'collection_screen.dart';
 import 'decorate_screen.dart';
 import 'machine_screen.dart';
+import 'premium_screen.dart';
 import 'settings_screen.dart';
 import 'share_sheet.dart';
 import 'tank_screen.dart';
@@ -212,13 +213,17 @@ class RoomState extends State<RoomView> with SingleTickerProviderStateMixin {
   /// Tells about new badges, once the room is quiet.
   void soon() {
     _badge?.cancel();
-    if (App.read(context).badgesDue.isEmpty) return;
+    final app = App.read(context);
+    if (app.badgesDue.isEmpty && !app.premiumDue) return;
     _badge = Timer(const Duration(milliseconds: 1100), () async {
       if (!_here || _telling) return;
       _telling = true;
       try {
-        final l = await App.read(context).takeBadges();
-        if (l.isNotEmpty && mounted && await tellBadges(context, l)) widget.onBadges();
+        final l = await app.takeBadges();
+        if (l.isNotEmpty && mounted && await tellBadges(context, l)) return widget.onBadges();
+        if (!_here || !app.premiumDue) return;
+        final g = await app.takePremium();
+        if ((g.coins > 0 || g.items.isNotEmpty) && mounted) await tellPremium(context, g);
       } catch (_) {
         // not saved, so it comes again next time
       } finally {

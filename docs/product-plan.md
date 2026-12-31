@@ -220,7 +220,7 @@ Pizhy earns from a premium subscription and from coins spent on decorations; the
 **Premium: RM9.90/month or RM79/year.**
 
 - More fish on display: 30 instead of 10
-- Seasonal items: new room items for each season, only for Premium (decided 2026-12-31; which seasons and items is still open)
+- Seasonal items: two room items in each of five seasons, only for people who have Premium in that season, and theirs to keep (decided 2026-12-31). Monsoon: storm window, umbrellas. Chinese New Year: lion head that breathes smoke, mandarin tree. Hari Raya: Raya eve window, ketupat. Merdeka: Jalur Gemilang, bunga raya. Deepavali: brass oil lamp, kolam
 - Themed tanks: river, mangrove, reef
 - Animated extras: blinking eyes, fin flutter, special swimming styles
 - Catch stats: best bait, best spots, personal records

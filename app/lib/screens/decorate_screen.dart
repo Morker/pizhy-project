@@ -7,9 +7,11 @@ import '../art/tank_games.dart';
 import '../core/bits.dart';
 import '../core/look.dart';
 import '../core/room_items.dart';
+import '../core/seasons.dart';
 import '../data/app_state.dart';
 import 'account_box.dart';
 import 'arrange_screen.dart';
+import 'premium_screen.dart';
 
 /// Decorate and store in one: tapping an item shows it in the room at once, coins are used only on "Buy".
 class DecorateScreen extends StatefulWidget {
@@ -316,11 +318,11 @@ class _DecorateState extends State<DecorateScreen> {
               child: Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text(app.t('seeRm'), style: type(16, weight: 650, color: C.deep, height: 1.2))),
             )
           else if (!short)
-            Text(app.t(pay.isEmpty ? 'premNote' : 'trying'), style: small),
+            Text(pay.isEmpty && f.last.season != null ? seasonText(app, seasonById(f.last.season!), short: true) : app.t(pay.isEmpty ? 'premNote' : 'trying'), style: small),
         ],
       );
       button = pay.isEmpty
-          ? Btn(app.t('see'), height: 52, size: 17, onTap: () => premiumSheet(context))
+          ? Btn(app.t('see'), height: 52, size: 17, onTap: () => PremiumScreen.open(context))
           : short
           ? Btn(app.t('get'), height: 52, size: 17, onTap: () => coinSheet(context, need: need))
           : Btn(app.t('buy', {'c': cost}), icon: 'coin', height: 52, size: 17, onTap: _busy ? null : _buy);
@@ -434,7 +436,7 @@ class _Tile extends StatelessWidget {
           else if (owned)
             Row(children: [if (on) ...[const Ico('check', size: 15, color: C.leaf), const SizedBox(width: 4)], Flexible(child: Text(app.t('owned'), maxLines: 1, overflow: TextOverflow.ellipsis, style: on ? small.copyWith(color: C.leaf) : small))])
           else if (item.premium)
-            Text(app.t('prem'), maxLines: 1, style: small)
+            Text(item.season == null ? app.t('prem') : seasonById(item.season!).name(app.lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: small)
           else
             Row(children: [const Coin(size: 15), const SizedBox(width: 5), Text('${item.price}', style: small)]),
         ],

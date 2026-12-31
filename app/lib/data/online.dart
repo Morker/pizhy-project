@@ -130,6 +130,7 @@ extension Online on AppState {
     _queue = [];
     _photosUp = {};
     _asks.clear();
+    _askedPremium = null;
     _rev = 0;
     progress = Progress();
     look = const RoomLook();

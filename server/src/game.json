@@ -19,7 +19,9 @@
    "legend": 20
   },
   "maxCm": 600,
-  "freeFish": 10
+  "freeFish": 10,
+  "premiumFish": 30,
+  "premiumCoins": 300
  },
  "levels": [
   "common",
@@ -33,562 +35,794 @@
    "id": "standard",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "tank",
    "id": "bowl",
    "price": 250,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "tank",
    "id": "cube",
    "price": 350,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "tank",
    "id": "long",
    "price": 450,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "tank",
    "id": "bow",
    "price": 600,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "tank",
    "id": "arch",
    "price": 0,
    "premium": true,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "stand",
    "id": "table",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "stand",
    "id": "rack",
    "price": 120,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "stand",
    "id": "drums",
    "price": 220,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "stand",
    "id": "cabinet",
    "price": 350,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "stand",
    "id": "marble",
    "price": 450,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "stand",
    "id": "perahu",
    "price": 700,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "light",
    "id": "soft",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "light",
    "id": "blue",
    "price": 120,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "light",
    "id": "sunset",
    "price": 150,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "light",
    "id": "moon",
    "price": 150,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "light",
    "id": "pink",
    "price": 180,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "light",
    "id": "aurora",
    "price": 0,
    "premium": true,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "inside",
    "id": "weed",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "inside",
    "id": "rock",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "inside",
    "id": "pinkcoral",
    "price": 100,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "inside",
    "id": "orangecoral",
    "price": 100,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "inside",
    "id": "sampan",
    "price": 300,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "inside",
    "id": "house",
    "price": 600,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "inside",
    "id": "marbles",
    "price": 0,
    "premium": false,
-   "level": "common"
+   "level": "common",
+   "season": null
   },
   {
    "group": "inside",
    "id": "conch",
    "price": 0,
    "premium": false,
-   "level": "common"
+   "level": "common",
+   "season": null
   },
   {
    "group": "inside",
    "id": "tempayan",
    "price": 0,
    "premium": false,
-   "level": "common"
+   "level": "common",
+   "season": null
   },
   {
    "group": "inside",
    "id": "anchor",
    "price": 0,
    "premium": false,
-   "level": "rare"
+   "level": "rare",
+   "season": null
   },
   {
    "group": "inside",
    "id": "congkak",
    "price": 0,
    "premium": false,
-   "level": "rare"
+   "level": "rare",
+   "season": null
   },
   {
    "group": "inside",
    "id": "phonebox",
    "price": 0,
    "premium": false,
-   "level": "epic"
+   "level": "epic",
+   "season": null
   },
   {
    "group": "inside",
    "id": "lighthouse",
    "price": 0,
    "premium": false,
-   "level": "legend"
+   "level": "legend",
+   "season": null
   },
   {
    "group": "wall",
    "id": "paint",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "wall",
    "id": "brick",
    "price": 400,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "wall",
    "id": "plank",
    "price": 450,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "wall",
    "id": "bamboo",
    "price": 500,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "wall",
    "id": "kopitiam",
    "price": 600,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "wall",
    "id": "batik",
    "price": 700,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "wall",
    "id": "waterfall",
    "price": 3000,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "wall",
    "id": "kelong",
    "price": 0,
    "premium": true,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "wall",
    "id": "fireflies",
    "price": 0,
    "premium": false,
-   "level": "legend"
+   "level": "legend",
+   "season": null
   },
   {
    "group": "floor",
    "id": "cement",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "floor",
    "id": "board",
    "price": 400,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "floor",
    "id": "terrazzo",
    "price": 450,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "floor",
    "id": "deck",
    "price": 450,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "floor",
    "id": "peranakan",
    "price": 600,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "window",
    "id": "",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "window",
    "id": "night",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "window",
    "id": "sea",
    "price": 150,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "window",
    "id": "sawah",
    "price": 150,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "window",
    "id": "city",
    "price": 200,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "window",
    "id": "boats",
    "price": 1200,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "window",
    "id": "train",
    "price": 1500,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "window",
    "id": "fireworks",
    "price": 2000,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
+  },
+  {
+   "group": "window",
+   "id": "monsoon",
+   "price": 0,
+   "premium": true,
+   "level": null,
+   "season": "monsoon"
+  },
+  {
+   "group": "window",
+   "id": "kampung",
+   "price": 0,
+   "premium": true,
+   "level": null,
+   "season": "raya"
   },
   {
    "group": "window",
    "id": "rain",
    "price": 0,
    "premium": false,
-   "level": "epic"
+   "level": "epic",
+   "season": null
   },
   {
    "group": "picture",
    "id": "",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "picture",
    "id": "calendar",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "picture",
    "id": "clock",
    "price": 80,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "picture",
    "id": "photo",
    "price": 100,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "picture",
    "id": "wau",
    "price": 150,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
+  },
+  {
+   "group": "picture",
+   "id": "lion",
+   "price": 0,
+   "premium": true,
+   "level": null,
+   "season": "cny"
+  },
+  {
+   "group": "picture",
+   "id": "ketupat",
+   "price": 0,
+   "premium": true,
+   "level": null,
+   "season": "raya"
+  },
+  {
+   "group": "picture",
+   "id": "jalur",
+   "price": 0,
+   "premium": true,
+   "level": null,
+   "season": "merdeka"
   },
   {
    "group": "picture",
    "id": "floats",
    "price": 0,
    "premium": false,
-   "level": "rare"
+   "level": "rare",
+   "season": null
   },
   {
    "group": "lamp",
    "id": "",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "lamp",
    "id": "floorlamp",
    "price": 100,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "lamp",
    "id": "pelita",
    "price": 120,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "lamp",
    "id": "rattan",
    "price": 150,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
+  },
+  {
+   "group": "lamp",
+   "id": "vilakku",
+   "price": 0,
+   "premium": true,
+   "level": null,
+   "season": "deepavali"
   },
   {
    "group": "lamp",
    "id": "lantern",
    "price": 0,
    "premium": false,
-   "level": "rare"
+   "level": "rare",
+   "season": null
   },
   {
    "group": "lamp",
    "id": "traffic",
    "price": 0,
    "premium": false,
-   "level": "epic"
+   "level": "epic",
+   "season": null
   },
   {
    "group": "corner",
    "id": "",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "corner",
    "id": "snake",
    "price": 60,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "corner",
    "id": "cooler",
    "price": 80,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "corner",
    "id": "monstera",
    "price": 100,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "corner",
    "id": "rods",
    "price": 150,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
+  },
+  {
+   "group": "corner",
+   "id": "payung",
+   "price": 0,
+   "premium": true,
+   "level": null,
+   "season": "monsoon"
+  },
+  {
+   "group": "corner",
+   "id": "limau",
+   "price": 0,
+   "premium": true,
+   "level": null,
+   "season": "cny"
+  },
+  {
+   "group": "corner",
+   "id": "bungaraya",
+   "price": 0,
+   "premium": true,
+   "level": null,
+   "season": "merdeka"
   },
   {
    "group": "corner",
    "id": "gacha",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "corner",
    "id": "stool",
    "price": 0,
    "premium": false,
-   "level": "common"
+   "level": "common",
+   "season": null
   },
   {
    "group": "corner",
    "id": "fan",
    "price": 0,
    "premium": false,
-   "level": "rare"
+   "level": "rare",
+   "season": null
   },
   {
    "group": "corner",
    "id": "arcade",
    "price": 0,
    "premium": false,
-   "level": "epic"
+   "level": "epic",
+   "season": null
   },
   {
    "group": "rug",
    "id": "",
    "price": 0,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "rug",
    "id": "round",
    "price": 80,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "rug",
    "id": "mengkuang",
    "price": 100,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
   },
   {
    "group": "rug",
    "id": "batikrug",
    "price": 150,
    "premium": false,
-   "level": null
+   "level": null,
+   "season": null
+  },
+  {
+   "group": "rug",
+   "id": "kolam",
+   "price": 0,
+   "premium": true,
+   "level": null,
+   "season": "deepavali"
   },
   {
    "group": "rug",
    "id": "dam",
    "price": 0,
    "premium": false,
-   "level": "common"
+   "level": "common",
+   "season": null
   }
  ],
+ "seasons": {
+  "monsoon": [
+   [
+    "2026-11-15",
+    "2027-01-15"
+   ],
+   [
+    "2027-11-15",
+    "2028-01-15"
+   ],
+   [
+    "2028-11-15",
+    "2029-01-15"
+   ]
+  ],
+  "cny": [
+   [
+    "2027-01-16",
+    "2027-02-20"
+   ],
+   [
+    "2028-01-05",
+    "2028-02-09"
+   ],
+   [
+    "2029-01-23",
+    "2029-02-27"
+   ]
+  ],
+  "raya": [
+   [
+    "2027-02-17",
+    "2027-04-09"
+   ],
+   [
+    "2028-02-05",
+    "2028-03-27"
+   ],
+   [
+    "2029-01-24",
+    "2029-03-16"
+   ]
+  ],
+  "merdeka": [
+   [
+    "2027-08-16",
+    "2027-09-16"
+   ],
+   [
+    "2028-08-16",
+    "2028-09-16"
+   ],
+   [
+    "2029-08-16",
+    "2029-09-16"
+   ]
+  ],
+  "deepavali": [
+   [
+    "2027-10-07",
+    "2027-11-04"
+   ],
+   [
+    "2028-09-26",
+    "2028-10-24"
+   ],
+   [
+    "2029-10-15",
+    "2029-11-12"
+   ]
+  ]
+ },
  "fish": {
   "siakap": "b",
   "siakap_merah": "b",

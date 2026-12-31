@@ -85,7 +85,7 @@ class RoomGame extends Game {
   /// How pale the fish are, and what that moves to: fed fish get their colour back slowly.
   double pale = 0, paleTo = 0;
 
-  /// For the moving window and wall. [still]: the phone is set to show no movement, or this is a photo of the room.
+  /// For the moving window, wall and picture. [still]: the phone is set to show no movement, or this is a photo of the room.
   double _time = 0;
   bool still = false;
 

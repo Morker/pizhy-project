@@ -252,10 +252,11 @@ class Art {
     final mixing = mixRoom(s, wide: wide), water = compute(_water, (w, h, l));
     await _decorImages(s);
     final (room, front, wall) = await mixing;
-    final view = s.wall == 'kelong' ? null : _live('window_${s.window}');
+    final view = s.wall == 'kelong' ? null : _live('window_${s.window}'), smoke = s.wall == 'kelong' ? null : _live('picture_${s.picture}');
     final moving = [
       if (wall != null) Moving(await toImage(wall), _live('wall_${s.wall}')!, wide ? 180 : 0, 0),
       if (view != null) Moving(await image('live_window_${s.window}'), view, wide ? 292 : 0, wide ? 68 : 0),
+      if (smoke != null) Moving(await image('live_picture_${s.picture}'), smoke, wide ? 65 : 0, wide ? 73 : 0),
     ];
     return RoomPictures(await toImage(room), front == null ? null : await toImage(front), await toImage(await water), await image('glass_${s.tank}_${s.light}'), s, moving);
   }

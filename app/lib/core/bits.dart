@@ -180,14 +180,3 @@ Future<void> coinSheet(BuildContext context, {int need = 0}) => openPanel(contex
     Btn(app.t('close'), kind: Kind.soft, onTap: () => Navigator.pop(c)),
   ];
 });
-
-Future<void> premiumSheet(BuildContext context) => openPanel(context, (c) {
-  final app = App.of(c);
-  return [
-    Text(app.t('premT'), style: title()),
-    const SizedBox(height: 8),
-    Text(app.t('premSoon'), style: type(17, color: C.muted, height: 1.4)),
-    const SizedBox(height: 18),
-    Btn(app.t('close'), kind: Kind.soft, onTap: () => Navigator.pop(c)),
-  ];
-});

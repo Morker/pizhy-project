@@ -4,8 +4,10 @@ import '../core/look.dart';
 import '../data/app_state.dart';
 import '../data/catch.dart';
 import '../data/device.dart' as device;
+import '../data/progress.dart';
 import 'account_box.dart';
 import 'policy_screen.dart';
+import 'premium_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -71,6 +73,11 @@ class _SettingsState extends State<SettingsScreen> {
                     child: const AccountBox(),
                   ),
                 ],
+                box('prem', [
+                  Text(app.progress.premium ? app.t('premOn', {'d': dateText(app, dayOf(DateTime.fromMillisecondsSinceEpoch(app.progress.premiumUntil!)))}) : app.t('premRow'), style: small),
+                  const SizedBox(height: 10),
+                  Btn(app.t('see'), kind: Kind.soft, onTap: () => PremiumScreen.open(context)),
+                ]),
                 head('sApp'),
                 box('langT', [Seg(const {0: 'English', 1: 'Bahasa Melayu'}, app.lang, app.setLang)]),
                 if (!device.installed)

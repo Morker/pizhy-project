@@ -1,20 +1,34 @@
-<!doctype html><meta charset="utf-8"><script src="swim.js"></script><script src="room-art.js"></script><script src="live-art.js"></script>
+<!doctype html><meta charset="utf-8"><script src="swim.js"></script><script src="room-art.js"></script><script src="live-art.js"></script><script src="season-art.js"></script>
 <script>
-// Moving items: still picture, shop picture and all frames in one sheet. Adds to the art and meta.json that are already there
+// Moving items (still picture, shop picture and all frames in one sheet), then the seasonal items that stand still. Adds to the art and meta.json that are already there
 (async () => {
   const send = (u, b) => fetch(u, { method: 'POST', body: b }), save = async (n, c) => send('/save/' + n + '.png', await new Promise(r => c.toBlob(r, 'image/png')));
   try {
     await RoomArt.ready; const { kit, parts, WIN } = RoomArt, { cnv, spr, hex, WALLS } = kit, meta = await (await fetch('/meta.json')).json(); meta.live = {};
     const [X, Y, W, H] = [135, 59, 66, 61], win = (g, view) => { spr(g, WIN.x, WIN.y, WIN.w, WIN.h - 8, view, 1); spr(g, WIN.x - 8, WIN.y, WIN.w + 16, WIN.h, k => { k.translate(8, 0); parts.windowFrame(k) }) };
     for (const key in LiveArt.LIVE) {
-      const a = LiveArt.LIVE[key], wall = !!a.box, [x, y, w, h] = wall ? a.box.map(v => v / 2) : [X, Y, W, H], cols = wall ? 4 : 8, c = cnv(w * cols, h * Math.ceil(a.n / cols)), out = c.getContext('2d');
-      const one = i => { const q = cnv(260, 422), g = q.getContext('2d', { willReadFrequently: true }); g.scale(.5, .5); g.imageSmoothingEnabled = false; wall ? a.frame(g, i) : win(g, k => a.frame(k, i)); return q };
+      const a = LiveArt.LIVE[key], wall = key.startsWith('wall'), [x, y, w, h] = a.box ? a.box.map(v => v / 2) : [X, Y, W, H], cols = wall ? 4 : 8, c = cnv(w * cols, h * Math.ceil(a.n / cols)), out = c.getContext('2d');
+      const one = i => { const q = cnv(260, 422), g = q.getContext('2d', { willReadFrequently: true }); g.scale(.5, .5); g.imageSmoothingEnabled = false; a.box ? a.frame(g, i) : win(g, k => a.frame(k, i)); return q };
       for (let i = 0; i < a.n; i++) out.drawImage(one(i), x, y, w, h, i % cols * w, Math.floor(i / cols) * h, w, h);
       await save('live_' + key, c); meta.live[key] = { at: [x, y, w, h], n: a.n, cols, fps: a.fps };
+      if (key.startsWith('picture')) continue; // only what moves; the picture itself is exported below
       if (wall) { const f = WALLS[key.slice(5)], b = cnv(620, 280), g = b.getContext('2d'), im = g.createImageData(620, 280); for (let j = 0; j < 280; j++) for (let i = 0; i < 620; i++) { const u = i * 2 + 1, v = j * 2 + 1, q = v > 547 ? hex(v < 550 ? '#c49a6a' : '#7c5234') : f(u - 360, v), p = (j * 620 + i) * 4; im.data[p] = q[0]; im.data[p + 1] = q[1]; im.data[p + 2] = q[2]; im.data[p + 3] = 255 } g.putImageData(im, 0, 0); await save(key, b); const t = cnv(208, 160), k = t.getContext('2d'); k.drawImage(b, 235, 20, 195, 150, 0, 0, 208, 160); await save(`shop_${key}`, t) }
       else { const q = one(a.still), b = cnv(w, h); b.getContext('2d').drawImage(q, -x, -y); await save(key, b); meta.layers[key] = [x, y, w, h] }
       const [cat, id] = key.split('_'); if (!wall) await save(`shop_${cat}_${id}`, RoomArt.thumb(cat, id, { light: 'soft' }));
     }
+    const { PICS, LAMPS, CORNERS, RUGS } = kit, { PIC, LX, KX } = RoomArt;
+    async function layer(name, c, ax = 0, ay = 0) { // cut away the empty part and remember where the picture belongs
+      const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data; let a = W, b = H, x1 = 0, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { a = Math.min(a, x); b = Math.min(b, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1) }
+      const q = cnv(x1 - a, y1 - b); q.getContext('2d').drawImage(c, -a, -b); meta.layers[name] = [a + ax, b + ay, x1 - a, y1 - b]; await save(name, q) }
+    const scene = fn => { const c = cnv(260, 422), g = c.getContext('2d', { willReadFrequently: true }); g.scale(.5, .5); g.imageSmoothingEnabled = false; fn(g); return c };
+    const soft = (g, x, y, rx, ry, a) => { const s = g.createRadialGradient(0, 0, 0, 0, 0, 1); s.addColorStop(0, `rgba(8,16,40,${a})`); s.addColorStop(.6, `rgba(8,16,40,${a * .7})`); s.addColorStop(1, 'rgba(8,16,40,0)'); g.save(); g.translate(x, y); g.scale(rx, ry); g.fillStyle = s; g.fillRect(-1, -1, 2, 2); g.restore() };
+    const S = SeasonArt.STILL;
+    for (const id of S.picture) await layer('picture_' + id, scene(g => { g.globalAlpha = .3; spr(g, PIC.x + 5, PIC.y + 6, PIC.w, PIC.h, k => { PICS[id](k); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#0a1428'; k.fillRect(0, 0, 200, 200) }, 1); g.globalAlpha = 1; spr(g, PIC.x, PIC.y, PIC.w, PIC.h, PICS[id]) }));
+    for (const id of S.corner) { await layer('corner_' + id, scene(g => { soft(g, KX + 48, 640, 60, 13, .6); spr(g, KX, 416, 98, 230, CORNERS[id]) })); await layer(`corner_${id}_front`, scene(g => spr(g, KX, 416, 98, 230, CORNERS[id]))) }
+    for (const id of S.lamp) { const l = LAMPS[id]; meta.lamps[id] = { glow: l.glow, col: l.col }; await layer('lamp_' + id, scene(g => { soft(g, LX, 598, 44, 11, .55); spr(g, LX - 40, 306, 84, 300, l.base) })); await layer(`lamp_${id}_on`, scene(g => spr(g, LX - 40, 306, 84, 300, l.lit, .82)));
+      await layer(`lamp_${id}_off`, scene(g => spr(g, LX - 40, 306, 84, 300, k => { l.lit(k); k.globalCompositeOperation = 'source-atop'; k.fillStyle = 'rgba(20,34,60,.62)'; k.fillRect(0, 0, 90, 300) }, .82))) }
+    for (const id of S.rug) { const c = cnv(620, 422), g = c.getContext('2d'), im = g.createImageData(620, 142); for (let j = 0; j < 142; j++) for (let i = 0; i < 620; i++) { const z = 312 / ((j + 280) * 2 + 1 - 300), q = RUGS[id]((i * 2 + 1 - 620) * z, -260 * z), p = (j * 620 + i) * 4; if (q) { im.data[p] = q[0]; im.data[p + 1] = q[1]; im.data[p + 2] = q[2]; im.data[p + 3] = 255 } } g.putImageData(im, 0, 280); await layer('rug_' + id, c, -180) }
+    for (const cat in S) for (const id of S[cat]) await save(`shop_${cat}_${id}`, RoomArt.thumb(cat, id, { light: 'soft' }));
     await send('/save/meta.json', JSON.stringify(meta)); await send('/done');
   } catch (e) { await send('/fail', String(e.stack || e)) }
 })();

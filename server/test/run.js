@@ -7,6 +7,7 @@ import path from 'node:path';
 import { api } from '../src/api.js';
 import { openBackend } from '../src/backend.js';
 import { googleCheck } from '../src/google.js';
+import { givePremium } from '../src/premium.js';
 import * as rules from '../src/rules.js';
 import { fakeGoogle, fakeStorage, localPostgres } from './local.js';
 
@@ -70,6 +71,19 @@ async function checks(kind, env, stored) {
     clock += 5 * DAY; r = await u.sync({ kind: 'clean' }, { kind: 'feed' }); same(r.progress.streak, 15);
     // the machine
     for (let i = 0; i < 18; i++) { r = await u.sync({ kind: 'token' }, { kind: 'turn' }, { kind: 'open' }); same(r.results[1].prize, r.results[2].prize) } same([r.progress.tokens, r.progress.won.length + r.progress.repeats, r.progress.capsule], [1, 18, 'none']); clock = start;
+  });
+  await test('Premium: 300 coins each month, items of the season, 30 fish, and a gentle end', async () => {
+    const start = clock; clock = Date.UTC(2027, 0, 31, 4); const u = await join('ahli'), look = { wall: 'kelong', floor: 'cement', stand: 'table', tank: 'arch', light: 'aurora', window: '', picture: 'lion', lamp: '', corner: 'limau', rug: '', inside: [], spots: {} };
+    let r = await u.sync({ kind: 'premium' }, { kind: 'premium', months: 12, premium: true }, { kind: 'look', look }); same([r.results[0].coins, r.results[1].coins, r.results[2].error, r.progress.premium, r.progress.coins], [0, 0, 'not_owned', false, 0]);
+    assert.match(await givePremium(db, 'AHLI', 2, clock), /until 2027-03-31T04/); await assert.rejects(givePremium(db, 'tiada', 1, clock)); await assert.rejects(givePremium(db, 'ahli', 0, clock));
+    r = await u.sync({ kind: 'premium' }, { kind: 'premium' }, { kind: 'look', look }); same([r.progress.premium, r.progress.coins, r.results[0].items.sort(), r.results[1], r.look.tank, r.look.corner], [true, 300, ['corner:limau', 'picture:lion'], { ok: true, coins: 0, items: [] }, 'arch', 'limau']);
+    r = await u.sync(...[...Array(31)].map((_, i) => add(fish(i)))); same(r.catches.filter(c => c.in_tank).length, 30); const out = r.catches.find(c => !c.in_tank), one = r.catches.find(c => c.in_tank);
+    clock = Date.UTC(2027, 1, 28, 3, 59); r = await u.sync({ kind: 'premium' }); same(r.results[0].coins, 0); // the 31st becomes 28 February, at the same time of day; Hari Raya began on the 17th
+    same(r.results[0].items.sort(), ['picture:ketupat', 'window:kampung']); clock += 60000; r = await u.sync({ kind: 'premium' }); same(r.results[0].coins, 300);
+    clock = Date.UTC(2027, 2, 31, 4); r = await u.sync(); same([r.progress.premium, r.look.wall, r.look.tank, r.look.light, r.look.picture, r.look.corner], [false, 'paint', 'standard', 'soft', 'lion', 'limau']);
+    r = await u.sync({ kind: 'premium' }, { kind: 'look', look }, { kind: 'catch', rows: [{ ...out, in_tank: true }, { ...one, in_tank: false }] }, add(fish(40))); same([r.results[0].coins, r.look.wall, r.look.picture], [0, 'paint', 'lion']); same(r.catches.map(c => c.in_tank).sort(), [false, false, true]); // a swap still works, a new one waits in the collection
+    await givePremium(db, 'ahli', 1, clock = Date.UTC(2027, 5, 1)); await givePremium(db, 'ahli', 12, clock); clock = Date.UTC(2027, 10, 20); r = await u.sync({ kind: 'premium' }); same([r.results[0].coins, r.results[0].items.length], [1800, 6]); // away for months: nothing is lost
+    clock = start;
   });
   await test('deleting a catch removes its photo and stays deleted', async () => {
     const u = await join('buang'), c = fish(5); await u.sync(add(c)); await u.call('PUT', 'photos/' + c.id, jpg(5)); same(stored(u.user.id), 1); let r = await u.sync({ kind: 'delete', catch: c.id }); same(r.catches, [{ id: c.id, deleted: true }]); await a.idle(); same(stored(u.user.id), 0); r = await u.sync(add({ ...c, cm: 60 })); same(r.catches, []); same((await u.call('GET', 'photos/' + c.id)).status, 404);

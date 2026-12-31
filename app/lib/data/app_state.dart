@@ -60,7 +60,7 @@ class AppState extends ChangeNotifier {
   /// The clock, so the tests can move it.
   DateTime Function() now;
 
-  static const freeFish = 10, maxCm = 600;
+  static const maxCm = 600;
 
   /// 0 English, 1 Bahasa Melayu.
   int lang;
@@ -70,7 +70,7 @@ class AppState extends ChangeNotifier {
   int get today => dayOf(now());
   List<Catch> _all = [];
 
-  int get maxFish => test ? 30 : freeFish;
+  int get maxFish => progress.premium ? Rules.premiumFish : Rules.freeFish;
 
   /// The fish of the collection page. The test room has only the finished ones.
   List<Fish> get kinds => test ? testFish : fishList;
@@ -223,6 +223,46 @@ class AppState extends ChangeNotifier {
       final t = p.finishDay(today);
       return (tokens: t, streak: p.streakNow(today));
     }, act: () => _act('clean'));
+  }
+
+  // ---------- Premium ----------
+  int? _askedPremium;
+
+  /// The month's coins or a season's items are waiting. The server is asked at most once a day.
+  bool get premiumDue {
+    if (_askedPremium == today) return false;
+    final g = Progress.fromJson(progress.toJson()).takePremium(now().millisecondsSinceEpoch);
+    return g.coins > 0 || g.items.isNotEmpty;
+  }
+
+  /// Takes what Premium gives. With an account the server decides what that is.
+  Future<PremiumGain> takePremium() async {
+    if (!signedIn) return _change((p) => p.takePremium(now().millisecondsSinceEpoch));
+    final r = await _ask('premium');
+    _askedPremium = today;
+    return (coins: r['coins'] as int, items: [for (final k in r['items'] as List) ?itemByKey(k as String)]);
+  }
+
+  /// The test room can switch Premium on and off.
+  Future<void> testPremium(bool on) {
+    if (!test) throw StateError('Only in the test room');
+    final ms = now().millisecondsSinceEpoch, after = Progress.fromJson(progress.toJson());
+    void work(Progress p) {
+      if (on) return p.addPremium(1, ms);
+      p
+        ..premium = false
+        ..premiumStart = p.premiumUntil = null;
+      p.owned.removeWhere((k) => itemByKey(k)?.premium ?? false);
+    }
+
+    work(after);
+    var l = look;
+    for (final g in roomGroups.keys) {
+      for (final i in roomItems[g]!) {
+        if (l.has(g, i.id) && !after.owns(i)) l = l.withItem(g, g == 'inside' ? i.id : roomItems[g]!.first.id);
+      }
+    }
+    return _change(work, look: () => l);
   }
 
   static final _chance = Random.secure();

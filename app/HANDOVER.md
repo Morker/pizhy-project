@@ -26,7 +26,7 @@ Decorate and store, moving decorations, coins, badges and medals, daily care, st
 - Sideways: the turn button turns the app; a phone that is really turned takes over. Logging a catch is always upright (`Frame` in `main.dart`).
 - `node tool/art/export.js shop` adds the shop pictures, medals and machine without emptying `assets/art`. After a full export, run it too.
 - Since 2026-12-31 care gives no coins, only tokens and streak badges (7, 30, 100 days), and there are four items that move, drawn in `design/live-art.js`: three windows and the waterfall wall. `node tool/art/export.js live` adds them; after a full export run `shop` and `live` too. A phone set to show less movement sees them standing still. Online since 2026-12-31, app and server together: new items and prices always need both.
-- Left out, because they cannot be true yet: coin packs, buying Premium (its items can be tried on only), extra coins for verified catches, name in the shared picture, and the settings that need an account (name, alerts, blocked people, sign out, delete account, help and privacy pages).
+- Left out, because they cannot be true yet: coin packs, buying Premium (see Premium below), extra coins for verified catches, name in the shared picture, and the settings that need an account (name, alerts, blocked people, sign out, delete account, help and privacy pages).
 
 ## Stage 3: online since 2026-12-31
 Google sign-in, age check, name, saving online (catches, photos, room, coins), sign out, delete account. The server is in `../server`; read `server/README.md`. The user chose PostgreSQL over Firebase on 2026-12-31, with both our own PostgreSQL and Supabase possible.
@@ -43,11 +43,22 @@ Google sign-in, age check, name, saving online (catches, photos, room, coins), s
 - The Docker setup for the user's own server is in `server/deploy`, with memory limits and a daily backup, tested on the PC (`node test/docker.js` in `server/`). It runs on the user's server since 2026-12-31, with a daily backup there; memory on that server is tight. The second copy of the backups goes to the user's PC (`server/deploy/fetch-backup.js`, tested without ssh); not set up yet: it waits for drive encryption. That PC's drive was not encrypted on 2026-12-31.
 - Google's real button and sign-in were tried on the PC on 2026-12-31 with the user's own client ID: a new account was made on a throwaway server (`GOOGLE_CLIENT_ID=... node test/dev.js` in `server/`). The user then used it on their own phone at the real address the same day: sign-in, a catch with a photo, saved online, and opening in flight mode all work. The automatic tests use a stand-in that signs the same way.
 
+## Premium: online since 2026-12-31, not on sale yet
+30 fish, 300 coins each month, the three Premium items, and two new items in each of five seasons. The user chose the five seasons, and that season items stay when Premium ends.
+
+- `lib/core/seasons.dart` has the days of each season for 2027 to 2029. **Festivals move, so add new years there**, then run `export_rules.dart`. Hari Raya can shift by a day or two; the times are wide enough.
+- The server decides everything: `addPremium`, `takePremium` and `checkPremium` in `server/src/rules.js`, the same as in `progress.dart`. Months follow the calendar from the day Premium started. Coins and season items are not lost by staying away from the app.
+- When it ends: the three Premium items leave the room, season items and coins stay, no fish is removed, and new fish wait in the collection until there are fewer than 10.
+- **There is no payment.** The owner gives Premium by hand, in the server's folder: `node src/premium.js <name> <months>`; without months it only looks. Real payment (Google Play Billing) must call `addPremium` and also handle refunds, renewals and Google's own end dates. It also needs lines in the privacy policy.
+- The page is `lib/screens/premium_screen.dart`, from Settings and Decorate. In the test room it can switch Premium off and on.
+- The items are drawn in `design/season-art.js`; `node tool/art/export.js live` exports them. Redrawn once on 2026-12-31 at the user's wish (storm, umbrellas, mandarin tree, bunga raya, and a lion head that breathes smoke; the first fierce lion was "too scary", the second too smiling: the third, fierce but not scary, was picked by the user and is in the app; a fourth with fine fur and heavy shading was refused because it did not match the other room items, so keep new items to flat clear colours and simple shapes); not called approved yet. A moving picture is only a see-through sheet over the room (`live_picture_<id>`), so a phone set to less movement shows the lion without smoke.
+- Not built: themed tanks, animated extras, catch stats (all in the plan). The page does not promise them.
+
 ## Test room
-Seven taps on the title "Settings" open a test room: only the fish with a finished drawing (4 now), every item (Premium too), prize and badge, 99,999 coins and 999 tokens. It has its own database (`pizhy-test-3`, filled by `lib/data/test_room.dart`), always says "Test room", and never touches the own room. The app always starts in the own room. Anyone who knows the taps can open it; nothing there is real. When a new fish is approved, give that database a new name so it is filled again. Take it out, or tie it to the owner's account, in stage 5.
+Seven taps on the title "Settings" open a test room: only the fish with a finished drawing (4 now), every item (Premium too), prize and badge, 99,999 coins and 999 tokens. It has its own database (`pizhy-test-4`, filled by `lib/data/test_room.dart`), always says "Test room", and never touches the own room. The app always starts in the own room. Anyone who knows the taps can open it; nothing there is real. When a new fish is approved, give that database a new name so it is filled again. Take it out, or tie it to the owner's account, in stage 5.
 
 ## Tested
-On a Windows PC only: 61 automatic tests, 29 server checks, and five walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) `tool/try_test_room.js` and `tool/try_account.js` (sign in, save online, no signal, sign out and back, delete; needs PostgreSQL and `npm install` in `server/`). Up to three can run at the same time. Room and tank backgrounds match the design.
+On a Windows PC only: 65 automatic tests, 31 server checks, and seven walkthroughs in Chrome with a pretend camera: `tool/try_web.js` (add catches, close fully, reopen with no connection, edit, gallery photo date, language), `tool/try_stage2.js` (care over several days, machine, badges, sharing, sideways) `tool/try_store.js` (buy, move decorations, reopen) `tool/try_test_room.js`, `tool/try_premium.js`, `tool/try_seasons.js` and `tool/try_account.js` (sign in, save online, no signal, sign out and back, delete; needs PostgreSQL and `npm install` in `server/`). Up to three can run at the same time. Room and tank backgrounds match the design.
 
 ## Online
 Since 2026-12-31 the stage 2 build is at **https://pizhy.mightide.online**, on the user's own server with https. All four walkthroughs passed against it, test room included. Offline use of stage 2 was tested on the PC only; stage 1 was also tested online with the network cut.
@@ -71,7 +82,7 @@ The product plan is laid out by month; these stages are the build order.
 3. **Online:** Google sign-in, saving online, photo storage, and a server that owns coins, tokens, streak days and capsule prizes. Next: fetch backups to the PC, a lawyer's check of the policy before inviting people.
 4. **AI photo check** through the server: match, looks like another fish, refused, no signal. The user chooses the paid AI.
 5. **Friends:** visits, follow, likes, feeding, Explore, notifications, reports, account deletion, and a hidden admin screen only for the owner's account.
-6. **Premium** with Google Play Billing, privacy policy, Play Store release.
+6. **Selling Premium** (the rest is built) with Google Play Billing, privacy policy, Play Store release.
 
 Android starts when the user is happy with the web app. Until a server part exists, say so in the app or leave it out; never act it out.
 
@@ -83,7 +94,7 @@ Preview: `node design/serve.js`, then http://localhost:5182/room.html. The previ
 | Room, tank, swimming | `room.js`, `room-art.js`, `swim.js` | Yes |
 | Catch flow, catch card, editing | `catch-flow.js`, `room.js` | Yes, no photo check |
 | Collection, basic settings | `room.js` | Yes |
-| Decorating and store | `room.js`, `room-art.js` | Yes, except coin packs and buying Premium |
+| Decorating and store | `room.js`, `room-art.js` | Yes, except coin packs and paying for Premium |
 | Capsule machine | `capsule.js`, `capsule-art.js` | Yes |
 | Coins, care, badges, medals | `room.js`, `capsule.js`, `badge-art.js` | Yes |
 | Sideways view, sharing | `room.js` | Yes; no name in the picture yet |

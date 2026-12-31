@@ -1,7 +1,7 @@
 // Turns the approved art (design/room-art.js, capsule-art.js, swim.js) into files for the app.
 // Reads design/, never writes there. Run: node app/tool/art/export.js   (needs Chrome or Edge)
 // "export.js shop" only adds or replaces the shop pictures, medals and capsule machine (export_shop.html).
-// "export.js live" only adds or replaces the moving windows and wall (design/live-art.js). After a full export run shop and live too.
+// "export.js live" only adds or replaces the moving windows and wall (design/live-art.js) and the seasonal items (design/season-art.js). After a full export run shop and live too.
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { spawn } = require('child_process');
 const DESIGN = path.join(__dirname, '../../../design'), OUT = path.join(__dirname, '../../assets/art');
 const BROWSER = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);

@@ -41,7 +41,7 @@ These are settled; don't reopen them unless the user does. Details are in `docs/
 - **Tank:** 10 fish free, 30 with premium. Every catch stays in the collection book forever.
 - **Social:** public tanks, one-way follow, like a catch, feed friends' fish. No comments, trading or leaderboards in v1.
 - **Anti-cheat:** verified badge when an in-app camera photo matches the chosen fish, date and duplicate checks, AI check on gallery uploads and reported catches, user reports.
-- **Money:** premium RM9.90/month or RM79/year; coins for decorations; no ads. Only the server changes coin balances. Cleaning and feeding give capsule tokens and streak badges, never coins. Premium gives seasonal items and 300 coins a month. Items that move cost a lot of coins (2026-12-31).
+- **Money:** premium RM9.90/month or RM79/year; coins for decorations; no ads. Only the server changes coin balances. Cleaning and feeding give capsule tokens and streak badges, never coins. Premium gives seasonal items (five seasons, kept forever) and 300 coins a month. Items that move cost a lot of coins (2026-12-31).
 - **Sign-in:** Google only, ages 18+ for the first launch (changed from 13+ on 2026-12-31, because under-18s need a parent's consent).
 - **First goal:** about 100 users within 3 months of launch.
 - **Month 1 of the build** is the species scan plus drawing the first fish sprites, because they are the riskiest parts.
@@ -93,7 +93,7 @@ The other species are listed under "Species catalogue" in the plan and haven't b
 
 ## Commands
 
-- App (inside `app/`): `node tool/build_web.js` builds it, `node tool/serve_web.js` shows it at http://localhost:5193, `node tool/try_web.js`, `try_stage2.js`, `try_store.js`, `try_test_room.js` and `try_account.js` use it like a person in real Chrome, `flutter test` runs the tests
+- App (inside `app/`): `node tool/build_web.js` builds it, `node tool/serve_web.js` shows it at http://localhost:5193, `node tool/try_web.js`, `try_stage2.js`, `try_store.js`, `try_test_room.js`, `try_premium.js`, `try_seasons.js` and `try_account.js` use it like a person in real Chrome, `flutter test` runs the tests
 
 - Server (inside `server/`): `npm install` once, `npm test` checks it on both databases (needs PostgreSQL installed)
 

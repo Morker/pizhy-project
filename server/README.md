@@ -11,6 +11,7 @@ One server for sign-in, saving online, photos, coins, tokens, streaks and capsul
 - `npm install`, once.
 - `npm test` runs every check on both choices. It needs PostgreSQL installed (any place other than the usual: set `PG_BIN`), and starts its own throwaway database, so it never touches yours. For Supabase it uses an encrypted connection and a **stand-in for Supabase's photo storage**; it has not been run against a real Supabase project.
 - `node test/dev.js 5190` a complete throwaway server for trying the app. Then in `app/`: `API=http://127.0.0.1:5190 node tool/serve_web.js`.
+- `node src/premium.js <name> <months>` gives someone Premium by hand; without months it only looks. There is no payment yet.
 - `npm start` the real one. Copy `.env.example` to `.env` first.
 
 ## Needed to go online

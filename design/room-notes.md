@@ -294,7 +294,7 @@ Coins unless marked. The plan's ranges were kept: small items about 50-150, back
 
 - **The aquarium:** add the room as the main screen, the two views, the room's fish scale, and how many fish each shape shows.
 - **Store at launch:** the plan says about 20 free and 30 paid items. This list has 9 free, 42 paid and 3 Premium, so either add free items or change the numbers.
-- **Premium:** add Premium room items. Decide what happens to them when Premium ends (suggestion: the item goes back to the last owned one).
+- **Premium:** decided 2026-12-31. When it ends the free item takes the place of a Premium one; season items stay (`design/season-art.js`).
 - **Art production:** the art here is a code-drawn stand-in at one art pixel = 2 screen units. Final art to draw or hire: 6 aquariums, 6 tables, 7 walls, 5 floors, 4 window views, 4 pictures, 3 lamps, 4 corner items, 3 rugs. Lights are code, not drawings.
 - **Friends' visits:** visitors arrive in the friend's room first, then tap the glass.
 - **Themed tanks** (river, mangrove, reef): decide whether they are only the inside view, or change the room too.

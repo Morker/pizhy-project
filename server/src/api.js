@@ -60,6 +60,7 @@ export function api({ db, google, secret, clientId, now = Date.now, log = consol
     let r = {};
     switch (a.kind) {
       case 'catch': {
+        const room = Math.max(rules.maxFish(p), await inTank()); // fish from Premium may stay when it ends, but no more come in
         if (!Array.isArray(a.rows) || !a.rows.length || a.rows.length > 20) no('bad_catch');
         // fish that leave the tank first, so there is room for the one that comes in
         const rows = a.rows.map(c => rules.checkCatch(c, t)).sort((x, y) => x.in_tank - y.in_tank); let coins = 0;
@@ -68,7 +69,7 @@ export function api({ db, google, secret, clientId, now = Date.now, log = consol
           if (had?.deleted) continue; // deleted on another phone
           if (had) Object.assign(c, { photo_hash: had.photo_hash, from_camera: had.from_camera, added_at: had.added_at }); // these never change
           else if ((await q('select count(*)::int n from pizhy.catches where user_id = $1', [u.id]))[0].n >= MAX_CATCHES) no('too_many');
-          if (c.in_tank && !had?.in_tank && (await inTank()) >= rules.game.rules.freeFish) c.in_tank = false; // stays in the collection
+          if (c.in_tank && !had?.in_tank && (await inTank()) >= room) c.in_tank = false; // stays in the collection
           await q(`insert into pizhy.catches (user_id, id, rev, ${CATCH}) values ($1, $2, $3, ${CATCH.map((_, i) => '$' + (i + 4))}) on conflict (user_id, id) do update set rev = excluded.rev, ${CATCH.map(k => `${k} = excluded.${k}`)}`, [u.id, c.id, u.rev, ...CATCH.map(k => c[k])]);
           if (!had) { if (a.old) p.startDay ??= day; else coins += rules.payCatch(p, day) } // catches from before the account give no coins
         }
@@ -81,6 +82,7 @@ export function api({ db, google, secret, clientId, now = Date.now, log = consol
       case 'feed': if (await inTank()) r = rules.feed(p, day); break;
       case 'clean': if (await inTank()) r = rules.clean(p, day); break;
       case 'badges': r = rules.payBadges(p, await q('select fish, cm, fate, from_camera, photo_check from pizhy.catches where user_id = $1 and not deleted', [u.id]), day); break;
+      case 'premium': r = rules.takePremium(p, t); break;
       case 'look': u.look = rules.checkLook(p, a.look); break;
       case 'buy': rules.buy(p, a.items); u.look = rules.checkLook(p, a.look); break;
       case 'token': rules.putToken(p); break;
@@ -102,7 +104,7 @@ export function api({ db, google, secret, clientId, now = Date.now, log = consol
       const out = await db.tx(async q => {
         // one request at a time per person
         const [u] = await q('select id, name, progress, look, settings, rev::int, created_at from pizhy.users where id = $1 for update', [user.id]); if (!u) throw new Http(401, 'signed_out');
-        u.progress = rules.fresh(u.progress); const results = [];
+        u.progress = rules.fresh(u.progress); const results = [], ended = rules.checkPremium(u, now());
         for (const a of l) {
           const [d] = await q('select result from pizhy.done where user_id = $1 and action_id = $2', [u.id, a.id]);
           if (d) { results.push({ ok: true, ...d.result }); continue }
@@ -115,7 +117,7 @@ export function api({ db, google, secret, clientId, now = Date.now, log = consol
             await q('rollback to savepoint one'); Object.assign(u, before); results.push({ ok: false, error: e.message });
           }
         }
-        if (l.length) await q('update pizhy.users set progress = $2, look = $3, settings = $4, rev = $5 where id = $1', [u.id, u.progress, u.look, u.settings, u.rev]);
+        if (l.length || ended) await q('update pizhy.users set progress = $2, look = $3, settings = $4, rev = $5 where id = $1', [u.id, u.progress, u.look, u.settings, u.rev]);
         const rows = await q(`select id, deleted, has_photo, photo_check, ${CATCH} from pizhy.catches where user_id = $1 and rev > $2`, [u.id, since > u.rev ? 0 : since]); // a phone ahead of us: a backup was put back, so send everything
         return { results, rev: u.rev, name: u.name, progress: u.progress, look: u.look, settings: u.settings, catches: rows.map(c => (c.deleted ? { id: c.id, deleted: true } : { ...c, caught_at: +c.caught_at, added_at: +c.added_at })) };
       });
